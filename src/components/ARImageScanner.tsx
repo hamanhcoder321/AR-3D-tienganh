@@ -2,35 +2,65 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { AR_TARGETS, type ARTargetConfig, type EnginePartHighlight } from '@/data/arVocabulary';
-import { createFallbackEngine, type ProceduralEngineRig } from '@/lib/createFallbackEngine';
+import type { PageContent } from '@/data/arVocabulary';
+import { createFigureRelief, type FigureRelief } from '@/lib/createFigureRelief';
 
 export interface ARImageScannerProps {
-  /** File dữ liệu nhận diện đã biên dịch (npm run compile:targets) */
+  /** Nội dung từng trang; chỉ số mảng == targetIndex trong targets.mind */
+  pages: PageContent[];
+  /** File dữ liệu nhận diện (bản nén gzip nằm cạnh với đuôi .gz) */
   imageTargetSrc?: string;
-  /** Bộ phận trên mô hình 3D cần nhấn sáng (khớp từ vựng đang xem) */
-  highlight: EnginePartHighlight;
+  /** % tải dữ liệu nhận diện (0–100) */
+  onProgress?: (percent: number) => void;
   /** Camera + AI đã sẵn sàng, bắt đầu quét */
   onReady?: () => void;
-  /** Camera nhận diện đúng ảnh trong PDF */
+  /** Camera nhận diện đúng một trang trong sách */
   onTargetFound?: (targetIndex: number) => void;
-  /** Mất dấu ảnh (che khuất / rời khỏi khung hình) */
+  /** Mất dấu trang (che khuất / rời khỏi khung hình) */
   onTargetLost?: (targetIndex: number) => void;
   onError?: (message: string) => void;
 }
 
 interface TargetRuntime {
-  cfg: ARTargetConfig;
+  targetIndex: number;
   anchor: import('mind-ar/dist/mindar-image-three.prod.js').MindARAnchor;
   placement: THREE.Group;
   spin: THREE.Group;
-  rig: ProceduralEngineRig | null;
-  glbRoot: THREE.Object3D | null;
-  mixer: THREE.AnimationMixer | null;
+  relief: FigureRelief | null;
+  built: boolean;
   foundAt: number;
 }
+
+/**
+ * MindAR so khớp camera với TẤT CẢ ảnh trong .mind ở mỗi khung hình và dừng ở kết quả đầu tiên
+ * (kể cả khớp nhầm) → với cả cuốn sách sẽ chậm, và các trang đứng sau dễ bị "bỏ đói".
+ * Ta chỉ cho nó thử một cửa sổ nhỏ mỗi khung hình và xoay vòng qua các khung kế tiếp:
+ * khung hình nhẹ, vẫn quét hết sách chỉ sau vài khung hình, không trang nào bị bỏ đói.
+ */
+const MATCH_WINDOW = 6;
+
+interface PatchableController {
+  _workerMatch?: (featurePoints: unknown, targetIndexes: number[]) => Promise<unknown>;
+}
+
+function limitMatchingWindow(controller: PatchableController) {
+  const original = controller._workerMatch;
+  if (typeof original !== 'function') return; // phiên bản MindAR khác → giữ hành vi mặc định
+  let cursor = 0;
+  controller._workerMatch = (featurePoints, targetIndexes) => {
+    const n = targetIndexes.length;
+    // Bộ đếm khung hình đã thử so khớp — chỉ phục vụ đo hiệu năng khi debug
+    (window as unknown as { __autoARMatchFrames?: number }).__autoARMatchFrames =
+      ((window as unknown as { __autoARMatchFrames?: number }).__autoARMatchFrames ?? 0) + 1;
+    if (n <= MATCH_WINDOW) return original.call(controller, featurePoints, targetIndexes);
+    const subset: number[] = [];
+    for (let k = 0; k < MATCH_WINDOW; k++) subset.push(targetIndexes[(cursor + k) % n]);
+    cursor = (cursor + MATCH_WINDOW) % n;
+    return original.call(controller, featurePoints, subset);
+  };
+}
+
+const LIFT = 0.12; // độ nổi của tấm hình khỏi mặt trang (đơn vị = chiều rộng hình)
 
 const GENERIC_CAMERA_ERROR =
   'Không mở được camera. Hãy cho phép quyền camera cho trình duyệt (biểu tượng ổ khoá trên thanh địa chỉ) rồi thử lại.';
@@ -53,9 +83,10 @@ function easeOutBack(k: number): number {
 function disposeObject3D(root: THREE.Object3D) {
   root.traverse((obj) => {
     const mesh = obj as THREE.Mesh;
-    if (!mesh.isMesh) return;
-    mesh.geometry?.dispose();
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    if (!mesh.isMesh && !(obj as THREE.Line).isLine) return;
+    (obj as THREE.Mesh).geometry?.dispose();
+    const material = (obj as THREE.Mesh).material;
+    const materials = Array.isArray(material) ? material : [material];
     materials.forEach((mat) => {
       Object.values(mat).forEach((value) => {
         if (value instanceof THREE.Texture) value.dispose();
@@ -65,31 +96,40 @@ function disposeObject3D(root: THREE.Object3D) {
   });
 }
 
-/** Kiểm tra file .glb có thật không (Next trả HTML 404 nếu thiếu) để không bị lỗi parse. */
-async function glbExists(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-    const type = res.headers.get('content-type') ?? '';
-    return res.ok && !type.includes('text/html');
-  } catch {
-    return false;
+/**
+ * Tải dữ liệu nhận diện. File đóng gói ở dạng .gz (≈10 MB thay vì ≈25 MB) và được giải nén
+ * ngay trên trình duyệt, rồi đưa cho MindAR qua blob URL.
+ */
+async function loadTargets(
+  src: string,
+  onProgress?: (percent: number) => void
+): Promise<{ url: string; release: () => void }> {
+  const res = await fetch(`${src}.gz`);
+  if (res.ok && res.body && 'DecompressionStream' in window) {
+    const total = Number(res.headers.get('content-length')) || 0;
+    let loaded = 0;
+    const counter = new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        loaded += chunk.byteLength;
+        if (total) onProgress?.(Math.min(99, (loaded / total) * 100));
+        controller.enqueue(chunk);
+      },
+    });
+    const gunzip = new DecompressionStream('gzip') as unknown as ReadableWritablePair<
+      Uint8Array,
+      Uint8Array
+    >;
+    const stream = res.body.pipeThrough(counter).pipeThrough(gunzip);
+    const blob = await new Response(stream).blob();
+    const url = URL.createObjectURL(blob);
+    onProgress?.(100);
+    return { url, release: () => URL.revokeObjectURL(url) };
   }
+  // Dự phòng: trình duyệt cũ / không có bản .gz → dùng file .mind thường nếu có
+  return { url: src, release: () => undefined };
 }
 
-/** Căn giữa + co giãn để cạnh lớn nhất của mô hình bằng `fraction` × chiều rộng ảnh target. */
-function fitModel(model: THREE.Object3D, fraction: number): THREE.Group {
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3());
-  const center = box.getCenter(new THREE.Vector3());
-  const maxDim = Math.max(size.x, size.y, size.z) || 1;
-  model.position.sub(center);
-  const pivot = new THREE.Group();
-  pivot.add(model);
-  pivot.scale.setScalar(fraction / maxDim);
-  return pivot;
-}
-
-/** Khung viền xanh bám đúng mép ảnh target để người dùng thấy "đã khoá" ảnh. */
+/** Khung viền xanh bám đúng mép trang để người dùng thấy "đã khoá" trang. */
 function createTargetFrame(aspect: number): THREE.Group {
   const group = new THREE.Group();
   const hw = 0.5;
@@ -107,36 +147,37 @@ function createTargetFrame(aspect: number): THREE.Group {
       new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.95 })
     )
   );
-
-  const fill = new THREE.Mesh(
-    new THREE.PlaneGeometry(1, aspect),
-    new THREE.MeshBasicMaterial({
-      color: 0x22d3ee,
-      transparent: true,
-      opacity: 0.07,
-      depthWrite: false,
-    })
+  group.add(
+    new THREE.Mesh(
+      new THREE.PlaneGeometry(1, aspect),
+      new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0.07,
+        depthWrite: false,
+      })
+    )
   );
-  group.add(fill);
   return group;
 }
 
 export default function ARImageScanner({
+  pages,
   imageTargetSrc = '/ar/targets.mind',
-  highlight,
+  onProgress,
   onReady,
   onTargetFound,
   onTargetLost,
   onError,
 }: ARImageScannerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const highlightRef = useRef<EnginePartHighlight>(highlight);
-  const callbacksRef = useRef({ onReady, onTargetFound, onTargetLost, onError });
+  const pagesRef = useRef(pages);
+  const callbacksRef = useRef({ onProgress, onReady, onTargetFound, onTargetLost, onError });
 
-  // Luôn giữ callback/highlight mới nhất mà KHÔNG khởi tạo lại camera
+  // Luôn giữ callback mới nhất mà KHÔNG khởi tạo lại camera
   useEffect(() => {
-    highlightRef.current = highlight;
-    callbacksRef.current = { onReady, onTargetFound, onTargetLost, onError };
+    pagesRef.current = pages;
+    callbacksRef.current = { onProgress, onReady, onTargetFound, onTargetLost, onError };
   });
 
   useEffect(() => {
@@ -147,6 +188,7 @@ export default function ARImageScanner({
     let teardown: (() => void) | null = null;
 
     const run = async () => {
+      let releaseTargets: (() => void) | null = null;
       try {
         if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
           throw new Error(
@@ -154,34 +196,48 @@ export default function ARImageScanner({
           );
         }
 
+        const pageList = pagesRef.current;
+        const targets = await loadTargets(imageTargetSrc, (p) => callbacksRef.current.onProgress?.(p));
+        releaseTargets = targets.release;
+        if (disposed) {
+          releaseTargets();
+          return;
+        }
+
         // Chỉ nạp MindAR ở phía client (tránh lỗi SSR của Next.js)
         const { MindARThree } = await import('mind-ar/dist/mindar-image-three.prod.js');
-        if (disposed) return;
+        if (disposed) {
+          releaseTargets();
+          return;
+        }
 
         const mindar = new MindARThree({
           container,
-          imageTargetSrc,
+          imageTargetSrc: targets.url,
           maxTrack: 1,
           uiLoading: 'no',
           uiScanning: 'no',
           uiError: 'no',
           missTolerance: 10, // giữ mô hình ổn định khi tay rung nhẹ
         });
+        // controller chỉ được MindAR tạo bên trong start() → bắt ngay lúc nó được gán để cài cửa sổ so khớp
+        let controllerRef: unknown = undefined;
+        Object.defineProperty(mindar, 'controller', {
+          configurable: true,
+          get: () => controllerRef,
+          set: (value: unknown) => {
+            controllerRef = value;
+            if (value) limitMatchingWindow(value as PatchableController);
+          },
+        });
+
         const { renderer, scene, camera } = mindar;
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); // nhẹ máy trên mobile
 
-        // Ánh sáng: vật liệu kim loại cần environment map mới không bị đen
-        const pmrem = new THREE.PMREMGenerator(renderer);
-        const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-        pmrem.dispose();
-        scene.environment = envTexture;
-        scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-        const sun = new THREE.DirectionalLight(0xffffff, 2.4);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+        const sun = new THREE.DirectionalLight(0xffffff, 1.6);
         sun.position.set(0.6, 1.2, 2);
         scene.add(sun);
-        const fill = new THREE.DirectionalLight(0x93c5fd, 0.8);
-        fill.position.set(-1, -0.5, 1);
-        scene.add(fill);
 
         const runtimes: TargetRuntime[] = [];
         const frames: THREE.Group[] = [];
@@ -196,78 +252,80 @@ export default function ARImageScanner({
           }
           const stream = mindar.video?.srcObject as MediaStream | null | undefined;
           stream?.getTracks().forEach((track) => track.stop());
-          runtimes.forEach((rt) => {
-            rt.rig?.dispose();
-            if (rt.glbRoot) disposeObject3D(rt.glbRoot);
-            rt.mixer?.stopAllAction();
-          });
+          runtimes.forEach((rt) => rt.relief?.dispose());
           frames.forEach((frame) => disposeObject3D(frame));
-          envTexture.dispose();
           renderer.dispose();
           renderer.forceContextLoss();
           container.replaceChildren();
+          releaseTargets?.();
         };
 
-        // Dựng mô hình cho từng target: ưu tiên .glb, thiếu file thì dùng mô hình dựng bằng Three.js
-        const glbCache = new Map<string, boolean>();
+        // Chỉ dựng phù điêu 3D ở lần đầu một hình được nhận ra → khởi động nhanh dù có nhiều hình
+        const buildContent = async (rt: TargetRuntime) => {
+          if (rt.built) return;
+          rt.built = true;
+          const page = pageList[rt.targetIndex];
+          try {
+            const relief = await createFigureRelief(page.figureSrc, page.aspect);
+            if (disposed) {
+              relief.dispose();
+              return;
+            }
+            rt.relief = relief;
+            rt.spin.add(relief.root);
+          } catch (err) {
+            console.warn('[AutoAR] Không tải được ảnh hình', page.figureSrc, err);
+          }
 
-        for (const cfg of AR_TARGETS) {
-          const anchor = mindar.addAnchor(cfg.targetIndex);
+          const dim = mindar.controller.markerDimensions?.[rt.targetIndex];
+          if (dim) {
+            const frame = createTargetFrame(dim[1] / dim[0]);
+            rt.anchor.group.add(frame);
+            frames.push(frame);
+          }
+        };
+
+        for (const page of pageList) {
+          const anchor = mindar.addAnchor(page.targetIndex);
           const placement = new THREE.Group();
-          placement.position.set(...cfg.modelPosition);
-          placement.rotation.set(...cfg.modelRotation);
           placement.scale.setScalar(0.001);
           const spin = new THREE.Group();
           placement.add(spin);
           anchor.group.add(placement);
 
-          let rig: ProceduralEngineRig | null = null;
-          let glbRoot: THREE.Object3D | null = null;
-          let mixer: THREE.AnimationMixer | null = null;
-
-          if (!glbCache.has(cfg.modelUrl)) glbCache.set(cfg.modelUrl, await glbExists(cfg.modelUrl));
-          if (glbCache.get(cfg.modelUrl)) {
-            try {
-              const gltf = await new GLTFLoader().loadAsync(cfg.modelUrl);
-              glbRoot = gltf.scene;
-              spin.add(fitModel(glbRoot, cfg.modelScale));
-              if (gltf.animations.length) {
-                mixer = new THREE.AnimationMixer(glbRoot);
-                gltf.animations.forEach((clip) => mixer?.clipAction(clip).play());
-              }
-            } catch (err) {
-              console.warn('[AutoAR] Không đọc được .glb, dùng mô hình dựng sẵn.', err);
-              glbRoot = null;
-            }
-          }
-          if (!glbRoot) {
-            rig = createFallbackEngine();
-            spin.add(fitModel(rig.root, cfg.modelScale));
-          }
-
-          const rt: TargetRuntime = { cfg, anchor, placement, spin, rig, glbRoot, mixer, foundAt: 0 };
+          const rt: TargetRuntime = {
+            targetIndex: page.targetIndex,
+            anchor,
+            placement,
+            spin,
+            relief: null,
+            built: false,
+            foundAt: 0,
+          };
           anchor.onTargetFound = () => {
             rt.foundAt = -1; // vòng lặp render sẽ gán thời điểm thật → chạy lại hiệu ứng "nổi lên"
-            callbacksRef.current.onTargetFound?.(cfg.targetIndex);
+            void buildContent(rt);
+            callbacksRef.current.onTargetFound?.(page.targetIndex);
           };
           anchor.onTargetLost = () => {
-            callbacksRef.current.onTargetLost?.(cfg.targetIndex);
+            callbacksRef.current.onTargetLost?.(page.targetIndex);
           };
           runtimes.push(rt);
         }
 
         const clock = new THREE.Clock();
         renderer.setAnimationLoop(() => {
-          const delta = clock.getDelta();
+          clock.getDelta();
           const t = clock.elapsedTime;
           for (const rt of runtimes) {
             if (!rt.anchor.group.visible) continue;
             if (rt.foundAt < 0) rt.foundAt = t;
             const k = Math.min(1, (t - rt.foundAt) / 0.6);
-            rt.placement.scale.setScalar(Math.max(0.001, easeOutBack(k)));
-            rt.spin.rotation.y = Math.sin(t * 0.8) * 0.5; // xoay nhẹ qua lại để thấy chiều sâu
-            rt.rig?.update(t, highlightRef.current);
-            rt.mixer?.update(delta);
+            const pop = easeOutBack(k);
+            rt.placement.scale.setScalar(Math.max(0.001, pop));
+            rt.placement.position.z = LIFT * Math.min(1, pop); // tấm hình nổi dần lên khỏi trang
+            rt.spin.rotation.y = Math.sin(t * 0.8) * 0.3; // lắc nhẹ để thấy độ sâu
+            rt.spin.rotation.x = Math.sin(t * 0.6) * 0.1;
           }
           renderer.render(scene, camera);
         });
@@ -279,21 +337,15 @@ export default function ARImageScanner({
           return;
         }
 
-        // Khung viền theo đúng tỉ lệ từng ảnh trong file .mind
-        const dims = mindar.controller.markerDimensions ?? [];
-        runtimes.forEach((rt) => {
-          const dim = dims[rt.cfg.targetIndex];
-          if (!dim) return;
-          const frame = createTargetFrame(dim[1] / dim[0]);
-          rt.anchor.group.add(frame);
-          frames.push(frame);
-        });
-
         callbacksRef.current.onReady?.();
       } catch (err) {
         console.error('[AutoAR]', err);
-        teardown?.();
-        teardown = null;
+        if (teardown) {
+          teardown();
+          teardown = null;
+        } else {
+          releaseTargets?.();
+        }
         if (!disposed) callbacksRef.current.onError?.(describeError(err));
       }
     };

@@ -1,73 +1,62 @@
-# AutoAR Vocab — quét trang PDF, mô hình 3D động cơ nổi lên
+# AutoAR Vocab — quét hình trong giáo trình, hình nổi 3D + từ vựng
 
-Web-AR (MindAR + Three.js + Next.js). Điện thoại quét vào **trang PDF giáo trình** → mô hình 3D bám trên trang
-+ thẻ từ vựng (IPA, nghĩa tiếng Việt, nút nghe phát âm).
+Web-AR (MindAR + Three.js + Next.js). Điện thoại quét **bất kỳ hình minh hoạ nào trong giáo trình** (PDF trên màn hình
+hoặc bản in) → **chính tấm hình đó nổi 3D lên khỏi trang** (phù điêu, độ sâu lấy từ độ sáng của ảnh, nên giống hệt hình
+trong PDF) + thẻ từ vựng (IPA, nghĩa tiếng Việt, ví dụ lấy từ sách, nút nghe phát âm).
 
-## Chạy thử (3 bước)
+## Chạy thử
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000
+npm run dev                # http://localhost:3000
+ngrok http 3000            # điện thoại cần HTTPS mới mở được camera → mở link https://xxxx.ngrok-free.app
 ```
+Hoặc deploy Vercel (đã có `vercel.json`): import repo trên vercel.com là có link HTTPS.
 
-Điện thoại **bắt buộc dùng HTTPS** mới mở được camera. Mở terminal thứ 2:
+## Cách quét
+
+1. Mở PDF trên máy tính, phóng to cho tấm hình (hoặc cả trang) hiện rõ.
+2. Điện thoại: **Bắt đầu quét AR** → cho phép camera → hướng camera sau vào hình, giữ yên 1–2 giây.
+3. Hình nổi lên, thẻ từ vựng trượt lên. Dùng chip / “Từ tiếp” để đổi từ, bấm loa để nghe.
+   Nút **“Xem các hình quét được”** liệt kê toàn bộ hình đã nạp.
+
+Mẹo: đủ sáng, tránh lóa màn hình, đừng để tay che hình; in ra giấy sẽ ổn định hơn màn hình.
+
+## Dữ liệu được sinh tự động từ PDF
 
 ```bash
-ngrok http 3000        # copy link https://xxxx.ngrok-free.app mở bằng điện thoại
+pip install pymupdf pillow eng_to_ipa
+npm run book:build -- "D:/English for Automobiles (Sim Tran) (1).pdf"   # trích hình, sinh từ vựng, public/ar/book.json
+npm run book:compile                                                    # biên dịch public/ar/targets.mind.gz (~2 phút)
 ```
 
-(`next.config.ts` đã cho phép các domain ngrok / cloudflared / loca.lt.) Hoặc deploy Vercel: `npx vercel`.
+- `scripts/figures.json`: danh sách hình được nạp (id `p<trang PDF>_<thứ tự>`) và vùng cắt riêng cho hình nằm trong
+  bài báo. Chỉ giữ ảnh chụp/sơ đồ; bỏ bảng, khung bài tập, ô chữ. Muốn thêm/bớt hình → sửa file này rồi chạy lại 2 lệnh trên.
+- Từ vựng: lấy từ **bảng thuật ngữ Anh–Việt cuối sách** + `scripts/book_terms.tsv`, giữ thuật ngữ xuất hiện trên trang
+  chứa hình. Hình nào có trang không có thuật ngữ sẽ bị bỏ.
+- Nội dung biên soạn tay (ví dụ/ghi chú kỹ thuật chi tiết) ở `CURATED_PAGES` trong `src/data/arVocabulary.ts`, ghi đè nội dung tự sinh.
 
-## Cách quét PDF để ra AR
+## Vì sao nhanh và ổn định với nhiều hình
 
-1. Mở `English for Automobiles (Sim Tran).pdf` trên máy tính, **phóng to cho nguyên một trang vừa màn hình**:
-   - **Trang 30** (PDF trang 32, Unit 4 bài 2, có ảnh động cơ V8) → engine, piston, crankshaft, spark plug…
-   - **Trang 68** (PDF trang 70, Partner File 7, ảnh khoang động cơ) → radiator, oil dipstick, battery
-   - Hoặc bấm **“Ảnh mẫu để test ngay”** trong app để xem/tải đúng 2 trang này.
-2. Trên điện thoại mở link HTTPS → **Bắt đầu quét AR** → cho phép camera.
-3. Hướng **camera sau** vào *cả trang* (cách 20–40 cm), giữ yên 1–2 giây. Khung viền xanh bám mép trang,
-   động cơ 3D nổi lên, thẻ từ vựng trượt lên bên dưới. Dùng chip / “Từ tiếp” để đổi từ; bộ phận tương ứng trên
-   mô hình sẽ sáng lên; bấm loa để nghe.
-
-Mẹo: màn hình đủ sáng, tránh lóa; không để ngón tay/chuột che trang; in ra giấy sẽ ổn định hơn màn hình.
-
-## Thêm trang PDF khác làm target
-
-```bash
-# 1) render trang thành ảnh (pip install pymupdf)
-python scripts/render_pages.py "D:/English for Automobiles (Sim Tran) (1).pdf" public/ar/targets 900 31 34
-
-# 2) thêm đường dẫn ảnh vào mảng `images` trong scripts/compile-targets.mjs
-#    (thứ tự mảng = targetIndex)
-# 3) biên dịch lại (~40 giây, chạy offline, không cần web compiler)
-npm run compile:targets
-
-# 4) thêm một mục tương ứng (targetIndex mới + từ vựng) vào AR_TARGETS trong src/data/arVocabulary.ts
-```
-
-Chọn trang có **ảnh chụp/ảnh minh hoạ rõ nét** thì nhận diện tốt; trang chỉ có chữ hoặc nền trắng ít nét sẽ khó.
-
-## Dùng mô hình .glb thật (tuỳ chọn)
-
-Mặc định app tự dựng động cơ 4 xi-lanh bằng Three.js (có pít-tông chuyển động). Muốn dùng mô hình riêng, đặt file
-vào `public/models/engine.glb` — app tự phát hiện, tự căn giữa/co giãn theo trang và phát animation có sẵn trong file.
-Nên dùng file < 5 MB (nén Draco) để mượt trên điện thoại.
+MindAR mặc định so khớp camera với **mọi** hình ở mỗi khung hình và dừng ở kết quả đầu tiên (kể cả khớp nhầm). App chỉ cho
+nó thử một cửa sổ 6 hình mỗi khung và xoay vòng (`MATCH_WINDOW` trong `ARImageScanner.tsx`) → khung hình nhẹ, không hình
+nào bị bỏ đói. Dữ liệu nhận diện nén gzip (~6 MB) và giải nén ngay trên trình duyệt.
 
 ## Cấu trúc
 
 | File | Vai trò |
 |---|---|
-| `public/ar/targets.mind` | Dữ liệu nhận diện đã biên dịch từ 2 trang PDF |
-| `public/ar/targets/*.png` | Ảnh 2 trang PDF (xem/tải để test) |
-| `src/components/ARImageScanner.tsx` | Camera + MindAR + Three.js, sự kiện found/lost, dọn dẹp khi rời trang |
+| `public/ar/targets.mind.gz` | Dữ liệu nhận diện đã biên dịch |
+| `public/ar/book.json` | Trang, Unit, từ vựng của từng hình |
+| `public/ar/figures/*.jpg` | Chính các tấm hình trong PDF (dùng làm vật nổi 3D) |
+| `src/components/ARImageScanner.tsx` | Camera + MindAR + Three.js, found/lost, dọn dẹp khi rời trang |
+| `src/lib/createFigureRelief.ts` | Dựng phù điêu 3D từ ảnh hình |
 | `src/components/VocabularyCard.tsx` | Thẻ từ vựng + phát âm (Web Speech API) |
-| `src/data/arVocabulary.ts` | Từ vựng gắn với từng `targetIndex` |
-| `src/lib/createFallbackEngine.ts` | Mô hình động cơ dựng bằng Three.js |
-| `scripts/` | Render trang PDF + biên dịch `.mind` |
+| `scripts/` | Trích hình/từ vựng từ PDF, biên dịch `.mind` |
 
-## Lưu ý kỹ thuật
+## Lưu ý
 
 - Ghim `three@0.160.1` đúng bản MindAR 1.2.5 hỗ trợ — đừng nâng cấp `three`.
 - Cảnh báo `outputEncoding has been removed` trong console là vô hại (do MindAR dùng API cũ).
-- Một dòng 404 cho `/models/engine.glb` trong console là bình thường khi chưa có file .glb.
-- Giọng đọc phụ thuộc thiết bị (Android dùng giọng Google, iPhone dùng giọng hệ thống); iOS yêu cầu bấm nút mới phát tiếng.
+- `public/ar/figures` chứa hình trích từ giáo trình “internal circulation only” — để repo **Private** hoặc xin phép tác giả.
+- iOS chỉ phát tiếng khi bấm nút loa; giọng đọc phụ thuộc thiết bị.

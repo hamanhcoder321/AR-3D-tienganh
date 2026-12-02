@@ -1,50 +1,43 @@
-export type EnginePartHighlight =
-  | 'all'
-  | 'piston'
-  | 'crankshaft'
-  | 'sparkPlug'
-  | 'cylinder'
-  | 'clutch'
-  | 'gearbox';
-
 export interface VocabItem {
   id: string;
   term: string;
   /** Văn bản đưa vào Web Speech API (tránh dấu gạch chéo hoặc ngoặc) */
   speechText: string;
   ipa: string;
-  wordClass: string;
+  wordClass?: string;
   vietnamese: string;
-  collocation: string;
-  exampleEn: string;
-  exampleVi: string;
-  /** Bộ phận tương ứng trên mô hình 3D để nhấn sáng khi người học chuyển từ */
-  highlightPart: EnginePartHighlight;
+  collocation?: string;
+  exampleEn?: string;
+  exampleVi?: string;
   /** Chú thích ngắn về chức năng kỹ thuật */
-  technicalNote: string;
+  technicalNote?: string;
 }
 
-export interface ARTargetConfig {
+/** Nội dung hiển thị khi quét một hình (targetIndex khớp thứ tự trong targets.mind) */
+export interface PageContent {
   targetIndex: number;
-  unit: string;
-  titleEn: string;
-  titleVi: string;
-  pdfReference: string;
-  /** Trang PDF (đánh số từ 1) dùng làm ảnh target — khớp với scripts/compile-targets.mjs */
+  /** Id hình: p<trang PDF>_<thứ tự> */
+  figureId: string;
+  /** Ảnh hình gốc trong PDF — dùng làm vật nổi 3D */
+  figureSrc: string;
+  /** Chiều cao / chiều rộng của hình */
+  aspect: number;
   pdfPage: number;
-  /** Ảnh trang PDF đã render (cũng là ảnh để xem/tải về test) */
-  sampleImage: string;
-  /** File .glb tuỳ chọn; nếu không tồn tại sẽ tự dùng mô hình động cơ dựng bằng Three.js */
-  modelUrl: string;
-  /**
-   * Kích thước cạnh lớn nhất của mô hình, tính theo CHIỀU RỘNG ảnh target (1 = bằng chiều rộng trang).
-   * Mô hình được tự động căn giữa và co giãn nên .glb nào cũng vừa khít.
-   */
-  modelScale: number;
-  /** Dịch chuyển mô hình so với tâm ảnh target (x, y, z). z > 0 là nổi lên khỏi mặt giấy/màn hình */
-  modelPosition: [number, number, number];
-  /** Góc xoay khởi tạo (radian). [0,0,0] = mô hình dựng đứng, quay mặt về phía người xem */
-  modelRotation: [number, number, number];
+  printedPage: number | null;
+  /** Tiêu đề Unit in trên đầu trang sách */
+  unit: string;
+  /** Tiêu đề tiếng Việt (chỉ hình biên soạn tay có) */
+  titleVi?: string;
+  vocabulary: VocabItem[];
+  curated: boolean;
+}
+
+/** Nội dung biên soạn tay (từ vựng chi tiết, ghi chú kỹ thuật) — ghi đè nội dung tự sinh */
+export interface CuratedPage {
+  /** Các hình dùng nội dung này */
+  figureIds: string[];
+  unit: string;
+  titleVi: string;
   vocabulary: VocabItem[];
 }
 
@@ -53,19 +46,11 @@ export interface ARTargetConfig {
  * Nội dung được chuẩn hóa theo giáo trình "English for Automobile Industry" (Trần Thị Sim, 2022)
  * và Automotive English Vocabulary Handbook.
  */
-export const AR_TARGETS: ARTargetConfig[] = [
+export const CURATED_PAGES: CuratedPage[] = [
   {
-    targetIndex: 0,
-    unit: 'Unit 4: Under the Bonnet',
-    titleEn: 'Internal Combustion Engine & Drivetrain',
+    figureIds: ['p032_1'],
+    unit: 'Unit 4. Under the bonnet',
     titleVi: 'Động cơ đốt trong & Cụm truyền lực',
-    pdfReference: 'Trang 30 (PDF trang 32) — Unit 4: Under the bonnet, bài 2',
-    pdfPage: 32,
-    sampleImage: '/ar/targets/page-032.png',
-    modelUrl: '/models/engine.glb',
-    modelScale: 0.8,
-    modelPosition: [0, 0, 0.2],
-    modelRotation: [0, 0, 0],
     vocabulary: [
       {
         id: 'engine',
@@ -77,7 +62,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'petrol engine; diesel engine; internal combustion engine',
         exampleEn: 'The engine converts fuel energy into mechanical power.',
         exampleVi: 'Động cơ chuyển hóa năng lượng nhiên liệu thành công suất cơ học.',
-        highlightPart: 'all',
         technicalNote: 'Cụm nguồn động lực chính nằm dưới nắp ca-pô (bonnet).',
       },
       {
@@ -90,7 +74,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'piston ring; piston movement; piston stroke',
         exampleEn: 'The piston moves up and down inside the cylinder during the cycle.',
         exampleVi: 'Pít-tông chuyển động lên xuống bên trong xi-lanh trong suốt chu trình.',
-        highlightPart: 'piston',
         technicalNote: 'Nhận lực giãn nở của khí cháy và truyền lực xuống thanh truyền.',
       },
       {
@@ -103,7 +86,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'crankshaft rotation; crankshaft pulley',
         exampleEn: 'The crankshaft converts reciprocating motion into rotational motion.',
         exampleVi: 'Trục khuỷu biến đổi chuyển động tịnh tiến thành chuyển động quay.',
-        highlightPart: 'crankshaft',
         technicalNote: 'Tạo ra mô-men xoắn (torque) đưa tới bánh đà và ly hợp.',
       },
       {
@@ -116,7 +98,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'spark plug gap; ignition spark plug',
         exampleEn: 'The spark plug ignites the air-fuel mixture in a petrol engine.',
         exampleVi: 'Bugi đốt cháy hòa khí trong động cơ xăng.',
-        highlightPart: 'sparkPlug',
         technicalNote: 'Lắp trên nắp máy, tạo tia lửa điện cao áp đúng thời điểm cuối kỳ nén.',
       },
       {
@@ -129,7 +110,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'engine cylinder; 4-cylinder in-line engine',
         exampleEn: 'The more cylinders there are, the more powerful the engine.',
         exampleVi: 'Động cơ càng nhiều xi-lanh thì công suất càng lớn.',
-        highlightPart: 'cylinder',
         technicalNote: 'Khoang trụ dẫn hướng chuyển động của pít-tông và chứa buồng cháy.',
       },
       {
@@ -142,7 +122,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'clutch pedal; clutch plate; engage the clutch',
         exampleEn: 'The clutch connects and disconnects the engine from the gearbox.',
         exampleVi: 'Ly hợp nối và ngắt truyền động giữa động cơ với hộp số.',
-        highlightPart: 'clutch',
         technicalNote: 'Cho phép cắt dòng công suất êm dịu khi sang số hoặc dừng xe.',
       },
       {
@@ -155,23 +134,14 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'manual gearbox (BrE); automatic transmission (AmE)',
         exampleEn: 'The gearbox provides different gear ratios to transmit power to the wheels.',
         exampleVi: 'Hộp số cung cấp các tỷ số truyền khác nhau để truyền công suất đến bánh xe.',
-        highlightPart: 'gearbox',
         technicalNote: 'Anh-Anh dùng "gearbox", Anh-Mỹ thường dùng "transmission".',
       },
     ],
   },
   {
-    targetIndex: 1,
-    unit: 'Unit 4: Under the Bonnet (Mở rộng)',
-    titleEn: 'Engine Compartment Maintenance Points',
+    figureIds: ['p070_0', 'p072_0'],
+    unit: 'Partner Files — Unit 4, Exercise 5',
     titleVi: 'Các điểm kiểm tra khoang động cơ',
-    pdfReference: 'Trang 68 (PDF trang 70) — Partner File 7: khoang động cơ',
-    pdfPage: 70,
-    sampleImage: '/ar/targets/page-070.png',
-    modelUrl: '/models/engine.glb',
-    modelScale: 0.8,
-    modelPosition: [0, 0, 0.2],
-    modelRotation: [0, 0, 0],
     vocabulary: [
       {
         id: 'radiator',
@@ -183,7 +153,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'radiator cap; radiator fan; radiator expansion tank',
         exampleEn: 'The radiator helps remove heat from the engine coolant.',
         exampleVi: 'Két nước giúp tản nhiệt ra khỏi dung dịch làm mát động cơ.',
-        highlightPart: 'all',
         technicalNote: 'Nằm ở phía trước khoang động cơ để đón luồng gió làm mát.',
       },
       {
@@ -196,7 +165,6 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'check the oil level; engine oil dipstick',
         exampleEn: 'Use the dipstick to check the engine oil level regularly.',
         exampleVi: 'Dùng que thăm dầu để kiểm tra mức dầu động cơ thường xuyên.',
-        highlightPart: 'cylinder',
         technicalNote: 'Cần rút ra lau sạch, cắm lại hết cỡ rồi rút ra đọc mức Min–Max.',
       },
       {
@@ -209,15 +177,8 @@ export const AR_TARGETS: ARTargetConfig[] = [
         collocation: 'battery terminal; battery charge; battery acid',
         exampleEn: 'The battery supplies electrical energy to start the engine.',
         exampleVi: 'Ắc quy cung cấp điện năng để khởi động động cơ.',
-        highlightPart: 'sparkPlug',
         technicalNote: 'Lưu ý an toàn: luôn đeo kính bảo hộ và găng tay khi thao tác với ắc quy.',
       },
     ],
   },
 ];
-
-export function getTargetByIndex(targetIndex: number): ARTargetConfig {
-  return (
-    AR_TARGETS.find((item) => item.targetIndex === targetIndex) ?? AR_TARGETS[0]
-  );
-}

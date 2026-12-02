@@ -25,3 +25,6 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# build cache (ảnh trang PDF, file trung gian)
+/.cache/

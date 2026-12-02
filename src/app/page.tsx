@@ -1,10 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, Download, FileImage, Loader2, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BookOpen, Camera, Loader2, X } from 'lucide-react';
 import VocabularyCard from '@/components/VocabularyCard';
-import { AR_TARGETS, getTargetByIndex } from '@/data/arVocabulary';
+import type { PageContent } from '@/data/arVocabulary';
+import { loadBook } from '@/data/book';
 
 // MindAR + WebGL chỉ chạy được trên trình duyệt → tắt SSR hoàn toàn
 const ARImageScanner = dynamic(() => import('@/components/ARImageScanner'), {
@@ -14,23 +15,26 @@ const ARImageScanner = dynamic(() => import('@/components/ARImageScanner'), {
 type Phase = 'idle' | 'loading' | 'scanning' | 'found';
 
 export default function HomePage() {
+  const [pages, setPages] = useState<PageContent[] | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
+  const [progress, setProgress] = useState(0);
   const [targetIndex, setTargetIndex] = useState(0);
   const [vocabIndex, setVocabIndex] = useState(0);
   const [insecure, setInsecure] = useState(false);
   const lostTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const samplesRef = useRef<HTMLDialogElement>(null);
+  const targetRef = useRef(0);
+  const listRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     setInsecure(!window.isSecureContext);
+    loadBook()
+      .then(setPages)
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Không tải được dữ liệu sách.'));
   }, []);
 
   const running = phase !== 'idle';
-  const target = getTargetByIndex(targetIndex);
-  const currentItem = target.vocabulary[vocabIndex] ?? target.vocabulary[0];
-
-  const targetRef = useRef(0);
+  const page = pages?.[targetIndex] ?? pages?.[0] ?? null;
 
   const clearLostTimer = useCallback(() => {
     if (lostTimer.current) {
@@ -43,6 +47,7 @@ export default function HomePage() {
 
   const start = () => {
     setError(null);
+    setProgress(0);
     setPhase('loading');
   };
 
@@ -77,15 +82,23 @@ export default function HomePage() {
     setPhase('idle');
   }, []);
 
-  const openSamples = () => samplesRef.current?.showModal();
+  // Danh sách trang quét được, gom theo Unit
+  const grouped = useMemo(() => {
+    const map = new Map<string, PageContent[]>();
+    (pages ?? []).forEach((p) => map.set(p.unit, [...(map.get(p.unit) ?? []), p]));
+    return Array.from(map.entries());
+  }, [pages]);
+
+  const pageLabel = page ? (page.printedPage ? `Trang ${page.printedPage}` : `PDF trang ${page.pdfPage}`) : '';
 
   return (
     <main className="relative h-dvh w-full overflow-hidden bg-slate-950">
       {/* ───────── Camera AR ───────── */}
-      {running && (
+      {running && pages && (
         <div className="absolute inset-0">
           <ARImageScanner
-            highlight={phase === 'found' ? currentItem.highlightPart : 'all'}
+            pages={pages}
+            onProgress={setProgress}
             onReady={handleReady}
             onTargetFound={handleFound}
             onTargetLost={handleLost}
@@ -101,12 +114,12 @@ export default function HomePage() {
             <div className="pointer-events-auto rounded-2xl bg-slate-950/75 px-3 py-2 text-xs backdrop-blur">
               {phase === 'loading' && <span className="text-slate-300">Đang khởi động…</span>}
               {phase === 'scanning' && (
-                <span className="text-cyan-300">Hướng camera vào trang PDF</span>
+                <span className="text-cyan-300">Hướng camera vào một hình bất kỳ</span>
               )}
-              {phase === 'found' && (
+              {phase === 'found' && page && (
                 <>
-                  <span className="font-semibold text-emerald-300">● Đã nhận diện</span>
-                  <span className="ml-2 text-slate-300">{target.titleVi}</span>
+                  <span className="font-semibold text-emerald-300">● {pageLabel}</span>
+                  <span className="ml-2 text-slate-300">{page.titleVi ?? page.unit}</span>
                 </>
               )}
             </div>
@@ -124,9 +137,13 @@ export default function HomePage() {
             <div className="flex flex-col items-center gap-3 self-center px-8 text-center">
               <Loader2 className="h-10 w-10 animate-spin text-cyan-300" aria-hidden />
               <p className="text-sm text-slate-200">
-                Đang bật camera & nạp mô hình nhận diện ảnh…
+                {progress > 0 && progress < 100
+                  ? `Đang tải dữ liệu nhận diện cả cuốn sách… ${Math.round(progress)}%`
+                  : 'Đang bật camera & nạp mô hình nhận diện…'}
                 <br />
-                <span className="text-xs text-slate-400">Lần đầu có thể mất vài giây.</span>
+                <span className="text-xs text-slate-400">
+                  Lần đầu có thể mất vài giây, các lần sau nhanh hơn.
+                </span>
               </p>
             </div>
           )}
@@ -134,12 +151,12 @@ export default function HomePage() {
           {phase === 'scanning' && <ScanReticle />}
 
           <div>
-            {phase === 'found' && (
-              <VocabularyCard target={target} index={vocabIndex} onIndexChange={setVocabIndex} />
+            {phase === 'found' && page && (
+              <VocabularyCard page={page} index={vocabIndex} onIndexChange={setVocabIndex} />
             )}
             {phase === 'scanning' && (
               <p className="safe-bottom safe-x text-center text-xs text-slate-300 drop-shadow">
-                Giữ nguyên cả trang trong khung hình, cách khoảng 20–40 cm, đủ sáng.
+                Đưa cả tấm hình vào khung, cách khoảng 20–40 cm, đủ sáng, giữ yên 1–2 giây.
               </p>
             )}
           </div>
@@ -154,11 +171,12 @@ export default function HomePage() {
               Web-AR · English for Automobile Industry
             </p>
             <h1 className="mt-2 text-3xl font-bold leading-tight text-white">
-              Quét sơ đồ PDF, động cơ 3D nổi lên ngay trên trang giấy
+              Giơ điện thoại lên bất kỳ hình nào trong sách, hình nổi 3D ngay
             </h1>
             <p className="mt-3 text-sm text-slate-300">
-              Mở giáo trình trên máy tính (hoặc in ra), hướng camera điện thoại vào trang có ảnh
-              động cơ. Mô hình 3D và thẻ từ vựng kèm phát âm sẽ hiện ra.
+              Tự động nhận diện {pages ? `${pages.length} hình` : 'các hình'} minh hoạ trong giáo
+              trình (PDF hoặc bản in). Chính tấm hình đó nổi 3D lên khỏi trang, kèm từ vựng, phiên
+              âm IPA và phát âm.
             </p>
           </div>
 
@@ -184,80 +202,86 @@ export default function HomePage() {
             <button
               type="button"
               onClick={start}
-              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-cyan-400 text-base font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-[0.98]"
+              disabled={!pages}
+              className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-cyan-400 text-base font-semibold text-slate-950 shadow-lg shadow-cyan-500/20 active:scale-[0.98] disabled:opacity-50"
             >
-              <Camera className="h-5 w-5" aria-hidden /> Bắt đầu quét AR
+              {pages ? (
+                <Camera className="h-5 w-5" aria-hidden />
+              ) : (
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+              )}
+              Bắt đầu quét AR
             </button>
             <button
               type="button"
-              onClick={openSamples}
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 text-sm font-medium text-slate-100 active:bg-slate-800"
+              onClick={() => listRef.current?.showModal()}
+              disabled={!pages}
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 text-sm font-medium text-slate-100 active:bg-slate-800 disabled:opacity-50"
             >
-              <FileImage className="h-5 w-5" aria-hidden /> Ảnh mẫu để test ngay
+              <BookOpen className="h-5 w-5" aria-hidden /> Xem các hình quét được
             </button>
           </div>
 
           <ol className="space-y-2 text-sm text-slate-400">
             <li>
-              <b className="text-slate-200">1.</b> Mở ảnh mẫu (hoặc PDF trang 30 / 68) trên máy tính.
+              <b className="text-slate-200">1.</b> Mở giáo trình PDF trên máy tính (hoặc cầm sách in).
             </li>
             <li>
               <b className="text-slate-200">2.</b> Bấm “Bắt đầu quét AR”, cho phép camera.
             </li>
             <li>
-              <b className="text-slate-200">3.</b> Hướng camera sau vào cả trang và giữ yên 1–2 giây.
+              <b className="text-slate-200">3.</b> Hướng camera sau vào <b>một tấm hình</b> trong sách
+              (hoặc cả trang), giữ yên 1–2 giây — không cần chọn gì trước.
             </li>
           </ol>
         </div>
       )}
 
-      {/* ───────── Hộp thoại ảnh mẫu ───────── */}
+      {/* ───────── Danh sách trang quét được ───────── */}
       <dialog
-        ref={samplesRef}
+        ref={listRef}
         className="m-auto w-[min(92vw,34rem)] max-h-[88dvh] rounded-3xl border border-slate-700 bg-slate-900 p-0 text-slate-100"
         onClick={(e) => {
-          if (e.target === samplesRef.current) samplesRef.current?.close();
+          if (e.target === listRef.current) listRef.current?.close();
         }}
       >
         <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-          <h2 className="text-base font-semibold">Ảnh mẫu để quét</h2>
+          <h2 className="text-base font-semibold">Các hình quét được ({pages?.length ?? 0})</h2>
           <button
             type="button"
-            onClick={() => samplesRef.current?.close()}
+            onClick={() => listRef.current?.close()}
             aria-label="Đóng"
             className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </div>
-        <div className="max-h-[calc(88dvh-4rem)] space-y-5 overflow-y-auto p-4">
-          <p className="text-sm text-slate-400">
-            Mở trang này trên <b>máy tính</b>, rồi dùng <b>điện thoại</b> quét vào ảnh. Đây chính
-            là các trang PDF đã được nạp sẵn vào hệ thống nhận diện.
+        <div className="max-h-[calc(88dvh-4rem)] space-y-4 overflow-y-auto p-4 text-sm">
+          <p className="text-slate-400">
+            Quét hình nào trong danh sách này cũng được nhận ra. “Tr.” là số trang in trên sách,
+            “PDF” là thứ tự trang trong file.
           </p>
-          {AR_TARGETS.map((t) => (
-            <figure key={t.targetIndex} className="space-y-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={t.sampleImage}
-                alt={`Trang PDF ${t.pdfPage}: ${t.titleVi}`}
-                className="w-full rounded-xl bg-white"
-                loading="lazy"
-              />
-              <figcaption className="flex items-center justify-between gap-3 text-xs text-slate-400">
-                <span>
-                  {t.pdfReference}
-                  <br />→ {t.vocabulary.map((v) => v.term.split(' / ')[0]).join(', ')}
-                </span>
-                <a
-                  href={t.sampleImage}
-                  download={`page-${String(t.pdfPage).padStart(3, '0')}.png`}
-                  className="flex h-10 shrink-0 items-center gap-1 rounded-full bg-cyan-400 px-3 font-medium text-slate-950"
-                >
-                  <Download className="h-4 w-4" aria-hidden /> Tải
-                </a>
-              </figcaption>
-            </figure>
+          {grouped.map(([unit, list]) => (
+            <div key={unit}>
+              <h3 className="mb-1 font-semibold text-cyan-300">{unit}</h3>
+              <ul className="space-y-1.5">
+                {list.map((p) => (
+                  <li key={p.targetIndex} className="rounded-xl bg-slate-800/60 px-3 py-2">
+                    <span className="font-mono text-xs text-amber-300">
+                      {p.printedPage ? `Tr. ${p.printedPage}` : 'Bìa'} · PDF {p.pdfPage} · {p.figureId.split('_')[1] === '0' ? 'hình 1' : `hình ${Number(p.figureId.split('_')[1]) + 1}`}
+                    </span>
+                    <span className="ml-2 text-xs text-slate-400">
+                      {p.vocabulary.length
+                        ? p.vocabulary
+                            .slice(0, 4)
+                            .map((v) => v.term.replace(/\s*\(.*?\)/g, ''))
+                            .join(', ')
+                        : 'hội thoại / bài tập'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </dialog>

@@ -2,29 +2,50 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
-import type { ARTargetConfig } from '@/data/arVocabulary';
+import type { PageContent } from '@/data/arVocabulary';
 import { isSpeechSupported, speakEnglishTerm, stopSpeech } from '@/lib/speech';
 
 interface VocabularyCardProps {
-  target: ARTargetConfig;
+  page: PageContent;
   index: number;
   onIndexChange: (index: number) => void;
 }
 
-export default function VocabularyCard({ target, index, onIndexChange }: VocabularyCardProps) {
+export default function VocabularyCard({ page, index, onIndexChange }: VocabularyCardProps) {
   const [speaking, setSpeaking] = useState(false);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
   // Mặc định thu gọn để thẻ không che mô hình 3D nổi trên trang giấy
   const [expanded, setExpanded] = useState(false);
-  const total = target.vocabulary.length;
-  const item = target.vocabulary[index] ?? target.vocabulary[0];
+  const total = page.vocabulary.length;
+  const item = page.vocabulary[index] ?? page.vocabulary[0];
 
-  // Dừng đọc khi đổi từ hoặc đóng thẻ
+  // Dừng đọc khi đổi từ hoặc đổi trang
   useEffect(() => {
     setSpeechNote(null);
     return () => stopSpeech();
-  }, [index, target.targetIndex]);
+  }, [index, page.targetIndex]);
 
+  const pageLabel = page.printedPage ? `Trang ${page.printedPage}` : `PDF trang ${page.pdfPage}`;
+
+  if (!item) {
+    return (
+      <section className="animate-slide-up safe-bottom safe-x pointer-events-auto w-full">
+        <div className="mx-auto max-w-lg rounded-3xl border border-cyan-400/30 bg-slate-950/90 p-4 backdrop-blur-md">
+          <p className="font-mono text-xs text-cyan-300">
+            {pageLabel} · {page.unit}
+          </p>
+          <p className="mt-1 text-sm text-slate-300">
+            Trang này (hội thoại / bài tập) chưa có từ vựng chuyên ngành. Hãy quét trang có hình
+            bộ phận xe để học từ mới.
+          </p>
+        </div>
+      </section>
+    );
+  }
+
+  const hasDetails = Boolean(
+    item.exampleEn || item.exampleVi || item.collocation || item.technicalNote
+  );
   const go = (delta: number) => onIndexChange((index + delta + total) % total);
 
   const handleSpeak = () => {
@@ -53,7 +74,7 @@ export default function VocabularyCard({ target, index, onIndexChange }: Vocabul
       <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-cyan-400/30 bg-slate-950/90 shadow-2xl shadow-cyan-950/50 backdrop-blur-md">
         {/* Chip chuyển từ */}
         <div className="flex gap-2 overflow-x-auto px-4 pt-3 [scrollbar-width:none]">
-          {target.vocabulary.map((v, i) => (
+          {page.vocabulary.map((v, i) => (
             <button
               key={v.id}
               type="button"
@@ -65,7 +86,7 @@ export default function VocabularyCard({ target, index, onIndexChange }: Vocabul
                   : 'bg-slate-800 text-slate-300 active:bg-slate-700'
               }`}
             >
-              {v.term.split(' / ')[0]}
+              {v.term.split(' / ')[0].replace(/\s*\(.*?\)/g, '')}
             </button>
           ))}
         </div>
@@ -76,10 +97,15 @@ export default function VocabularyCard({ target, index, onIndexChange }: Vocabul
               <h2 className="break-words text-2xl font-bold leading-tight text-white">
                 {item.term}
               </h2>
-              <p className="mt-0.5 font-mono text-sm text-cyan-300">
-                {item.ipa} <span className="text-slate-500">· {item.wordClass}</span>
+              {(item.ipa || item.wordClass) && (
+                <p className="mt-0.5 font-mono text-sm text-cyan-300">
+                  {item.ipa}
+                  {item.wordClass && <span className="text-slate-500"> · {item.wordClass}</span>}
+                </p>
+              )}
+              <p className="mt-1.5 text-lg font-semibold text-amber-300">
+                {item.vietnamese}
               </p>
-              <p className="mt-1.5 text-lg font-semibold text-amber-300">{item.vietnamese}</p>
             </div>
 
             <button
@@ -96,28 +122,40 @@ export default function VocabularyCard({ target, index, onIndexChange }: Vocabul
 
           {speechNote && <p className="mt-2 text-xs text-rose-300">{speechNote}</p>}
 
-          <button
-            type="button"
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
-            className="mt-2 flex h-9 items-center gap-1 text-xs font-medium text-cyan-300"
-          >
-            {expanded ? 'Thu gọn' : 'Xem ví dụ & ghi chú kỹ thuật'}
-            <ChevronDown
-              className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
-              aria-hidden
-            />
-          </button>
+          {hasDetails && (
+            <>
+              <button
+                type="button"
+                onClick={() => setExpanded((v) => !v)}
+                aria-expanded={expanded}
+                className="mt-2 flex h-9 items-center gap-1 text-xs font-medium text-cyan-300"
+              >
+                {expanded ? 'Thu gọn' : 'Xem ví dụ & ghi chú'}
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                  aria-hidden
+                />
+              </button>
 
-          {expanded && (
-            <div className="mb-1 space-y-2 rounded-2xl bg-slate-900/80 p-3 text-sm">
-              <p className="text-slate-100">“{item.exampleEn}”</p>
-              <p className="text-slate-400">{item.exampleVi}</p>
-              <p className="border-t border-slate-800 pt-2 text-xs text-slate-400">
-                <span className="font-semibold text-slate-300">Cụm từ:</span> {item.collocation}
-              </p>
-              <p className="text-xs text-slate-400">💡 {item.technicalNote}</p>
-            </div>
+              {expanded && (
+                <div className="mb-1 space-y-2 rounded-2xl bg-slate-900/80 p-3 text-sm">
+                  {item.exampleEn && <p className="text-slate-100">“{item.exampleEn}”</p>}
+                  {item.exampleVi && <p className="text-slate-400">{item.exampleVi}</p>}
+                  {item.collocation && (
+                    <p className="border-t border-slate-800 pt-2 text-xs text-slate-400">
+                      <span className="font-semibold text-slate-300">Cụm từ:</span>{' '}
+                      {item.collocation}
+                    </p>
+                  )}
+                  {item.technicalNote && (
+                    <p className="text-xs text-slate-400">💡 {item.technicalNote}</p>
+                  )}
+                  <p className="text-[11px] text-slate-500">
+                    {pageLabel} · {page.unit}
+                  </p>
+                </div>
+              )}
+            </>
           )}
 
           <div className="mt-1 flex items-center justify-between">

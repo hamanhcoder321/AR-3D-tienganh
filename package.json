@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "compile:targets": "node scripts/compile-targets.mjs"
+    "book:build": "python scripts/build_book.py",
+    "book:compile": "node scripts/compile-book.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",
