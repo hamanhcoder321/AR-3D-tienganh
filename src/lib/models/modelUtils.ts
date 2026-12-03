@@ -25,6 +25,7 @@ export class ModelBuilder {
   private readonly highlightMap = new Map<string, THREE.Mesh[]>();
   private readonly baseMatStates = new Map<THREE.Mesh, SavedMatState>();
   private readonly skipRestoreMeshes = new Set<THREE.Mesh>();
+  private readonly activeSet = new Set<THREE.Mesh>();
 
   geo<T extends THREE.BufferGeometry>(g: T): T {
     this.geometries.push(g);
@@ -76,14 +77,17 @@ export class ModelBuilder {
     this.skipRestoreMeshes.add(mesh);
   }
 
-  /** Tô sáng bộ phận khớp với highlightPart đang chọn trên thẻ từ vựng */
+  /** Tô sáng bộ phận khớp với highlightPart đang chọn trên thẻ từ vựng (zero per-frame allocation) */
   applyHighlight(elapsedTime: number, highlightPart?: string): void {
     const pulse = 0.55 + Math.sin(elapsedTime * 5.5) * 0.4;
-    const activeSet = new Set<THREE.Mesh>();
+    const activeSet = this.activeSet;
+    activeSet.clear();
 
     if (highlightPart && highlightPart !== 'all') {
       const list = this.highlightMap.get(highlightPart);
-      if (list) list.forEach((m) => activeSet.add(m));
+      if (list) {
+        for (let i = 0; i < list.length; i++) activeSet.add(list[i]);
+      }
     }
 
     this.baseMatStates.forEach((base, mesh) => {

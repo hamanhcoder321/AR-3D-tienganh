@@ -1,29 +1,36 @@
 """Tự động xử lý PDF giáo trình → dữ liệu AR theo TỪNG HÌNH.
 
-  python scripts/build_book.py "<đường dẫn PDF>"
+  python scripts/build_book.py "<đường dẫn PDF>"                   # chế độ mặc định theo scripts/figures.json
+  python scripts/build_book.py "<đường dẫn PDF>" --auto            # Chế độ 1 mở rộng: tự động lọc & trích nhiều hình từ mọi PDF
+  python scripts/build_book.py "<đường dẫn PDF>" --auto --max-targets 40
 
 Sinh ra:
   .cache/pages/<id>.png        ảnh target của từng hình (đầu vào cho scripts/compile-book.mjs)
   .cache/pages.json            danh sách file (thứ tự = targetIndex trong targets.mind)
-  public/ar/figures/<id>.jpg   chính tấm hình trong PDF, dùng làm vật nổi 3D (phù điêu)
+  public/ar/figures/<id>.jpg   chính tấm hình trong PDF (không thay đổi nội dung gốc)
   public/ar/book.json          nội dung từng targetIndex: trang, Unit, từ vựng
-
-Danh sách hình lấy từ scripts/figures.json. Từ vựng tự động: lấy từ BẢNG THUẬT NGỮ Anh–Việt cuối sách
-+ scripts/book_terms.tsv, giữ các thuật ngữ xuất hiện trên trang chứa hình, kèm câu ví dụ lấy từ chính
-trang đó và phiên âm IPA (eng_to_ipa). Hình nào trên trang không có thuật ngữ nào sẽ bị bỏ.
 """
-import json, os, re, shutil, sys
+import argparse, json, math, os, re, shutil, sys
 
 import pymupdf
-from PIL import Image
+from PIL import Image, ImageStat
 
 try:
     import eng_to_ipa as eng_ipa
 except ImportError:  # IPA là tuỳ chọn
     eng_ipa = None
 
-pdf_path = sys.argv[1]
-TARGET_W = int(sys.argv[2]) if len(sys.argv) > 2 else 420   # độ rộng ảnh target (px)
+parser = argparse.ArgumentParser(description="Trích xuất hình mục tiêu AR và từ vựng từ giáo trình PDF.")
+parser.add_argument("pdf_path", help="Đường dẫn tới file PDF giáo trình")
+parser.add_argument("target_w", nargs="?", type=int, default=0, help="Độ rộng ảnh target tuỳ chọn (0 = tự tối ưu theo tỷ lệ)")
+parser.add_argument("--auto", action="store_true", help="Tự động trích xuất và chấm điểm chất lượng hình từ toàn bộ PDF không cần đăng ký thủ công trong figures.json")
+parser.add_argument("--max-targets", type=int, default=40, help="Giới hạn số target tối đa trong chế độ --auto")
+args = parser.parse_args()
+
+pdf_path = args.pdf_path
+FIXED_TARGET_W = args.target_w
+AUTO_MODE = args.auto
+MAX_AUTO_TARGETS = max(1, args.max_targets)
 SHOW_W = 640                                               # độ rộng ảnh hiển thị (px)
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
@@ -37,9 +44,12 @@ for d in (target_dir, fig_dir):
 cfg = json.load(open(os.path.join(here, "figures.json"), encoding="utf-8"))
 doc = pymupdf.open(pdf_path)
 
-# ── 1. Bảng thuật ngữ Anh–Việt (các trang cuối sách) ─────────────────────────────────────────
+# ── 1. Bảng thuật ngữ Anh–Việt (các trang cuối sách, fallback an toàn nếu PDF khác không có) ──
 VN = re.compile(r"[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]", re.I)
-gloss_start = next(i for i, p in enumerate(doc) if p.get_text().lstrip().startswith("References") and "Terminology" in p.get_text()[:120])
+gloss_start = next(
+    (i for i, p in enumerate(doc) if p.get_text().lstrip().startswith("References") and "Terminology" in p.get_text()[:120]),
+    len(doc),
+)
 glossary = {}
 # Từ quá chung chung trong bảng thuật ngữ → dễ khớp nhầm với tiêu đề mục ("OUTPUT"), từ thường ngày
 STOPWORDS = {"output", "option", "grade", "shake", "drift", "creep", "knock", "crank", "paint", "gas", "grip", "model"}
@@ -124,7 +134,46 @@ def vocab_for(text, limit=8):
             break
     return items
 
-# ── 3. Duyệt hình theo cùng cách đánh số id như .cache/figs_all ───────────────────────────────
+# ── 3. Đánh giá chất lượng đặc trưng ảnh & trích xuất ─────────────────────────────────────────
+def adaptive_target_size(width, height):
+    """Giữ cạnh ngắn đủ lớn (>=230px cho sơ đồ ngang) để MindAR sinh đủ tầng scale và điểm tracking."""
+    ar = height / max(1, width)
+    if FIXED_TARGET_W > 0:
+        tw = FIXED_TARGET_W
+    elif ar < 0.52:
+        tw = min(width, 640)
+    elif ar > 1.2:
+        tw = min(width, 440)
+    else:
+        tw = min(width, 500)
+    return tw, max(1, round(height * tw / max(1, width)))
+
+def dhash64(img):
+    """Difference hash 64-bit dùng loại bỏ ảnh trùng lặp trong chế độ --auto."""
+    small = img.convert("L").resize((9, 8), Image.BILINEAR)
+    px = list(small.getdata())
+    bits = 0
+    for r in range(8):
+        for c in range(8):
+            bits = (bits << 1) | (1 if px[r * 9 + c] > px[r * 9 + c + 1] else 0)
+    return bits
+
+def tracking_quality_score(img):
+    """Chấm điểm sơ bộ mức độ phù hợp làm ảnh mục tiêu AR (tương phản, mật độ chi tiết, vùng trắng)."""
+    gray = img.convert("L")
+    stat = ImageStat.Stat(gray)
+    std = stat.stddev[0]
+    hist = gray.histogram()
+    total = max(1, sum(hist))
+    white_ratio = sum(hist[240:]) / total
+    ar = img.height / max(1, img.width)
+    # Loại ảnh quá phẳng, quá trắng (>90%), hoặc dải quá hẹp (tiêu đề/đường kẻ)
+    if std < 14.0 or white_ratio > 0.90 or ar < 0.22 or ar > 2.2:
+        return 0.0
+    contrast_score = min(1.0, std / 65.0)
+    fill_score = 1.0 - max(0.0, white_ratio - 0.55)
+    return round(contrast_score * fill_score, 3)
+
 wanted = set(cfg["include"])
 crops = cfg.get("crops", {})
 figures = []  # (pdfPage, k, id, rect)
@@ -136,11 +185,12 @@ for i, page in enumerate(doc):
     for im in page.get_image_info():
         x0, y0, x1, y1 = im["bbox"]
         w, h = x1 - x0, y1 - y0
-        if im["width"] < 120 or im["height"] < 80 or w * h / pa < 0.012:
+        min_area = 0.035 if AUTO_MODE else 0.012
+        if im["width"] < 140 or im["height"] < 90 or w * h / pa < min_area:
             continue
         fid = f"p{i + 1:03d}_{k}"
         k += 1
-        if fid not in wanted:
+        if not AUTO_MODE and fid not in wanted:
             continue
         r = pymupdf.Rect(x0, y0, x1, y1) & page.rect
         if fid in crops:
@@ -148,23 +198,37 @@ for i, page in enumerate(doc):
             r = pymupdf.Rect(r.x0 + r.width * fx0, r.y0 + r.height * fy0, r.x0 + r.width * fx1, r.y0 + r.height * fy1)
         figures.append((i + 1, k - 1, fid, r))
 
-pages_json, book, dropped = [], [], []
+pages_json, book, dropped, seen_hashes = [], [], [], []
 text_cache = {}
 for pdf_page, _, fid, rect in figures:
+    if AUTO_MODE and len(book) >= MAX_AUTO_TARGETS:
+        break
     page = doc[pdf_page - 1]
     if pdf_page not in text_cache:
         text = page.get_text()
         printed = re.search(r"^\s*-(\d+)-\s*$", text, re.M)
         text_cache[pdf_page] = (page_title(text), int(printed.group(1)) if printed else None, vocab_for(text))
     unit, printed, vocab = text_cache[pdf_page]
-    if not vocab:
+    if not AUTO_MODE and not vocab:
         dropped.append(fid)
         continue
 
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(SHOW_W / rect.width, SHOW_W / rect.width), clip=rect, alpha=False)
+    render_w = max(SHOW_W, 640)
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(render_w / rect.width, render_w / rect.width), clip=rect, alpha=False)
     show = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-    show.save(os.path.join(fig_dir, f"{fid}.jpg"), quality=82, optimize=True)
-    tgt = show.resize((TARGET_W, max(1, round(show.height * TARGET_W / show.width))), Image.LANCZOS)
+
+    if AUTO_MODE:
+        q = tracking_quality_score(show)
+        h64 = dhash64(show)
+        is_dup = any((h64 ^ prev).bit_count() <= 6 for prev in seen_hashes)
+        if q < 0.25 or is_dup:
+            dropped.append(f"{fid}(q={q}{',dup' if is_dup else ''})")
+            continue
+        seen_hashes.append(h64)
+
+    show.save(os.path.join(fig_dir, f"{fid}.jpg"), quality=85, optimize=True)
+    tw, th = adaptive_target_size(show.width, show.height)
+    tgt = show.resize((tw, th), Image.LANCZOS)
     tgt.save(os.path.join(target_dir, f"{fid}.png"))
 
     pages_json.append(f"{fid}.png")
@@ -180,8 +244,9 @@ for pdf_page, _, fid, rect in figures:
     })
 
 json.dump(pages_json, open(os.path.join(cache, "pages.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-json.dump({"version": 2, "pages": book}, open(os.path.join(root, "public", "ar", "book.json"), "w", encoding="utf-8"),
+json.dump({"version": 3, "pages": book}, open(os.path.join(root, "public", "ar", "book.json"), "w", encoding="utf-8"),
           ensure_ascii=False, separators=(",", ":"))
 
 kb = sum(os.path.getsize(os.path.join(fig_dir, f)) for f in os.listdir(fig_dir)) // 1024
-print(f"hình làm target: {len(book)} (ảnh hiển thị {kb} KB) | bỏ vì trang không có từ vựng: {dropped}")
+mode_label = "AUTO" if AUTO_MODE else "CURATED"
+print(f"[{mode_label}] hình làm target: {len(book)} (ảnh hiển thị {kb} KB) | bỏ: {dropped}")

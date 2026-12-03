@@ -3,20 +3,27 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Activity,
   BookOpen,
   Box,
   Camera,
   Download,
+  Flashlight,
+  FlashlightOff,
+  Focus,
   Loader2,
+  RefreshCw,
   Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
 import AITutorPanel, { vocabToAIContext, type AITutorContext } from '@/components/AITutorPanel';
+import type { ARCameraControls, ARRuntimeMetrics } from '@/components/ARImageScanner';
 import HandbookView from '@/components/HandbookView';
 import VocabularyCard from '@/components/VocabularyCard';
 import type { PageContent, VocabItem } from '@/data/arVocabulary';
 import { loadBook } from '@/data/book';
+import type { CameraCapabilitiesInfo } from '@/lib/ar/cameraManager';
 
 // MindAR + Three.js WebGL chỉ chạy phía trình duyệt → tắt SSR hoàn toàn
 const ARImageScanner = dynamic(() => import('@/components/ARImageScanner'), {
@@ -38,6 +45,15 @@ export default function HomePage() {
   const [targetIndex, setTargetIndex] = useState(0);
   const [vocabIndex, setVocabIndex] = useState(0);
   const [insecure, setInsecure] = useState(false);
+
+  // Điều khiển camera AR (đèn flash, lấy nét, khôi phục khi gián đoạn, telemetry FPS)
+  const [scannerKey, setScannerKey] = useState(0);
+  const [cameraInfo, setCameraInfo] = useState<CameraCapabilitiesInfo | null>(null);
+  const [torchOn, setTorchOn] = useState(false);
+  const [interruptedReason, setInterruptedReason] = useState<string | null>(null);
+  const [showMetrics, setShowMetrics] = useState(false);
+  const [metrics, setMetrics] = useState<ARRuntimeMetrics | null>(null);
+  const cameraControlsRef = useRef<ARCameraControls | null>(null);
 
   // Trạng thái modal 15 sơ đồ quét & xem thử 3D / modal Trợ lý AI
   const [selectedDemoPage, setSelectedDemoPage] = useState<PageContent | null>(null);
@@ -74,14 +90,59 @@ export default function HomePage() {
   const startAR = () => {
     setError(null);
     setProgress(0);
+    setInterruptedReason(null);
+    setCameraInfo(null);
+    setTorchOn(false);
+    setMetrics(null);
+    cameraControlsRef.current = null;
     targetRef.current = -1;
     setPhase('loading');
   };
 
   const stopAR = () => {
     clearLostTimer();
+    setInterruptedReason(null);
+    setCameraInfo(null);
+    setTorchOn(false);
+    cameraControlsRef.current = null;
     setPhase('idle');
   };
+
+  const reconnectAR = useCallback(() => {
+    clearLostTimer();
+    setInterruptedReason(null);
+    setCameraInfo(null);
+    setTorchOn(false);
+    cameraControlsRef.current = null;
+    setProgress(0);
+    setPhase('loading');
+    setScannerKey((k) => k + 1);
+  }, [clearLostTimer]);
+
+  const handleCameraReady = useCallback(
+    (info: CameraCapabilitiesInfo, controls: ARCameraControls) => {
+      setCameraInfo(info);
+      setTorchOn(false);
+      cameraControlsRef.current = controls;
+    },
+    []
+  );
+
+  const handleCameraInterrupted = useCallback((reason: string) => {
+    setInterruptedReason(reason);
+  }, []);
+
+  const handleToggleTorch = useCallback(async () => {
+    const controls = cameraControlsRef.current;
+    if (!controls) return;
+    const next = !torchOn;
+    const ok = await controls.setTorch(next);
+    if (ok) setTorchOn(next);
+  }, [torchOn]);
+
+  const handleManualRefocus = useCallback(() => {
+    void cameraControlsRef.current?.refocus();
+  }, []);
 
   const handleReady = useCallback(() => setPhase('scanning'), []);
 
@@ -162,10 +223,14 @@ export default function HomePage() {
         <main className="relative h-full w-full overflow-hidden">
           <div className="absolute inset-0">
             <ARImageScanner
+              key={scannerKey}
               pages={pages}
               activeHighlight={activeVocab?.highlightPart}
               onProgress={setProgress}
               onReady={handleReady}
+              onCameraReady={handleCameraReady}
+              onCameraInterrupted={handleCameraInterrupted}
+              onMetrics={showMetrics ? setMetrics : undefined}
               onTargetFound={handleFound}
               onTargetLost={handleLost}
               onError={handleError}
@@ -173,45 +238,111 @@ export default function HomePage() {
           </div>
 
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
-            <header className="safe-top safe-x flex items-start justify-between gap-3">
-              <div className="pointer-events-auto max-w-[78%] rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3.5 py-2 text-xs backdrop-blur-md">
-                {phase === 'loading' && (
-                  <span className="text-slate-300">Đang khởi động AR 3D…</span>
-                )}
-                {phase === 'scanning' && (
-                  <span className="text-cyan-300">
-                    Quét 1 trong {pages.length} sơ đồ kỹ thuật trong sách PDF
-                  </span>
-                )}
-                {phase === 'found' && page && (
-                  <div className="truncate">
-                    <span className="font-semibold text-emerald-300">● {pageLabel}</span>
-                    <span className="ml-2 text-slate-200">{page.titleVi}</span>
+            <header className="safe-top safe-x flex items-start justify-between gap-2">
+              <div className="pointer-events-auto flex max-w-[66%] flex-col gap-1.5">
+                <div className="rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3.5 py-2 text-xs backdrop-blur-md">
+                  {phase === 'loading' && (
+                    <span className="text-slate-300">Đang khởi động AR 3D…</span>
+                  )}
+                  {phase === 'scanning' && (
+                    <span className="text-cyan-300">
+                      Quét 1 trong {pages.length} sơ đồ kỹ thuật trong sách PDF
+                    </span>
+                  )}
+                  {phase === 'found' && page && (
+                    <div className="truncate">
+                      <span className="font-semibold text-emerald-300">● {pageLabel}</span>
+                      <span className="ml-2 text-slate-200">{page.titleVi}</span>
+                    </div>
+                  )}
+                </div>
+                {showMetrics && metrics && (
+                  <div className="rounded-xl border border-cyan-500/30 bg-slate-950/85 px-2.5 py-1 font-mono text-[10px] text-cyan-200 backdrop-blur-md">
+                    {metrics.cameraWidth}×{metrics.cameraHeight} · Track {metrics.trackingFps} Hz ·
+                    3D {metrics.renderFps} FPS · Cache {metrics.residentModels}/4
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={stopAR}
-                aria-label="Dừng quét AR và quay lại"
-                className="pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/80 text-white backdrop-blur-md active:bg-slate-800"
-              >
-                <X className="h-5 w-5" aria-hidden />
-              </button>
+
+              <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+                {cameraInfo?.hasTorch && (
+                  <button
+                    type="button"
+                    onClick={() => void handleToggleTorch()}
+                    aria-pressed={torchOn}
+                    aria-label={torchOn ? 'Tắt đèn flash hỗ trợ sáng' : 'Bật đèn flash hỗ trợ sáng'}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
+                      torchOn
+                        ? 'border-amber-400/70 bg-amber-400/25 text-amber-200'
+                        : 'border-slate-700/70 bg-slate-950/80 text-white active:bg-slate-800'
+                    }`}
+                  >
+                    {torchOn ? (
+                      <FlashlightOff className="h-5 w-5" aria-hidden />
+                    ) : (
+                      <Flashlight className="h-5 w-5" aria-hidden />
+                    )}
+                  </button>
+                )}
+                {cameraInfo?.hasFocusControl && (
+                  <button
+                    type="button"
+                    onClick={handleManualRefocus}
+                    aria-label="Lấy nét lại camera"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/80 text-white backdrop-blur-md active:bg-slate-800"
+                  >
+                    <Focus className="h-5 w-5" aria-hidden />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowMetrics((v) => !v)}
+                  aria-pressed={showMetrics}
+                  aria-label="Hiển thị thông số hiệu năng AR"
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:bg-slate-800 ${
+                    showMetrics
+                      ? 'border-cyan-400/60 bg-cyan-400/20 text-cyan-200'
+                      : 'border-slate-700/70 bg-slate-950/80 text-slate-300'
+                  }`}
+                >
+                  <Activity className="h-4 w-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={stopAR}
+                  aria-label="Dừng quét AR và quay lại"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/80 text-white backdrop-blur-md active:bg-slate-800"
+                >
+                  <X className="h-5 w-5" aria-hidden />
+                </button>
+              </div>
             </header>
 
-            {phase === 'loading' && (
+            {interruptedReason && (
+              <div className="pointer-events-auto mx-4 flex flex-col items-center gap-3 self-center rounded-3xl border border-amber-400/40 bg-slate-950/92 p-5 text-center shadow-2xl backdrop-blur-md">
+                <p className="max-w-xs text-sm text-amber-100">{interruptedReason}</p>
+                <button
+                  type="button"
+                  onClick={reconnectAR}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-2xl bg-cyan-400 px-5 text-sm font-bold text-slate-950 active:scale-95"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden /> Kết nối lại camera
+                </button>
+              </div>
+            )}
+
+            {!interruptedReason && phase === 'loading' && (
               <div className="flex flex-col items-center gap-3 self-center px-8 text-center">
                 <Loader2 className="h-10 w-10 animate-spin text-cyan-300" aria-hidden />
                 <p className="text-sm text-slate-100">
                   {progress > 0 && progress < 100
-                    ? `Đang nạp dữ liệu 15 sơ đồ từ vựng (2.5 MB)… ${Math.round(progress)}%`
-                    : 'Đang bật camera sau & khởi tạo mô hình 3D AR…'}
+                    ? `Đang nạp dữ liệu ${pages.length} sơ đồ từ vựng… ${Math.round(progress)}%`
+                    : 'Đang bật camera sau (HD) & khởi tạo mô hình 3D AR…'}
                 </p>
               </div>
             )}
 
-            {phase === 'scanning' && <ScanReticle />}
+            {!interruptedReason && phase === 'scanning' && <ScanReticle />}
 
             <div>
               {phase === 'found' && page && (
