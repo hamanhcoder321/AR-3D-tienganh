@@ -3,7 +3,7 @@ import {
   ALL_HANDBOOK_ENTRIES,
   AUTOMOTIVE_ABBREVIATIONS,
   WORKSHOP_PHRASES,
-} from '@/data/handbookData';
+} from '@/features/handbook/data/handbookData';
 
 interface TutorRequest {
   question?: string;

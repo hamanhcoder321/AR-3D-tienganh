@@ -17,19 +17,32 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import AITutorPanel, { vocabToAIContext, type AITutorContext } from '@/components/AITutorPanel';
-import type { ARCameraControls, ARRuntimeMetrics } from '@/components/ARImageScanner';
-import HandbookView from '@/components/HandbookView';
-import VocabularyCard from '@/components/VocabularyCard';
-import type { PageContent, VocabItem } from '@/data/arVocabulary';
-import { loadBook } from '@/data/book';
-import type { CameraCapabilitiesInfo } from '@/lib/ar/cameraManager';
+import AITutorPanel, {
+  vocabToAIContext,
+  type AITutorContext,
+} from '@/features/ai-tutor/components/AITutorPanel';
+import type {
+  ARCameraControls,
+  ARRuntimeMetrics,
+} from '@/features/ar/components/ARImageScanner';
+import ARInteractionBar, {
+  type ARActiveContentControls,
+} from '@/features/ar/components/ARInteractionBar';
+import type { CameraCapabilitiesInfo } from '@/features/ar/services/cameraManager';
+import {
+  loadARContentManager,
+  type ARContentManager,
+} from '@/features/ar/services/contentManager';
+import HandbookView from '@/features/handbook/components/HandbookView';
+import { loadBook } from '@/features/handbook/services/bookLoader';
+import VocabularyCard from '@/features/vocabulary/components/VocabularyCard';
+import type { PageContent, VocabItem } from '@/features/vocabulary/data/arVocabulary';
 
 // MindAR + Three.js WebGL chỉ chạy phía trình duyệt → tắt SSR hoàn toàn
-const ARImageScanner = dynamic(() => import('@/components/ARImageScanner'), {
+const ARImageScanner = dynamic(() => import('@/features/ar/components/ARImageScanner'), {
   ssr: false,
 });
-const ModelPreview3D = dynamic(() => import('@/components/ModelPreview3D'), {
+const ModelPreview3D = dynamic(() => import('@/features/models/components/ModelPreview3D'), {
   ssr: false,
 });
 
@@ -38,6 +51,8 @@ type MainTab = 'ar' | 'handbook' | 'ai';
 
 export default function HomePage() {
   const [pages, setPages] = useState<PageContent[] | null>(null);
+  const [contentManager, setContentManager] = useState<ARContentManager | null>(null);
+  const [activeARControls, setActiveARControls] = useState<ARActiveContentControls | null>(null);
   const [tab, setTab] = useState<MainTab>('ar');
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +83,11 @@ export default function HomePage() {
   useEffect(() => {
     setInsecure(!window.isSecureContext);
     loadBook()
-      .then(setPages)
+      .then(async (loadedPages) => {
+        setPages(loadedPages);
+        const mgr = await loadARContentManager('/ar/content-manifest.json', loadedPages);
+        setContentManager(mgr);
+      })
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : 'Không tải được dữ liệu sách.')
       );
@@ -94,6 +113,7 @@ export default function HomePage() {
     setCameraInfo(null);
     setTorchOn(false);
     setMetrics(null);
+    setActiveARControls(null);
     cameraControlsRef.current = null;
     targetRef.current = -1;
     setPhase('loading');
@@ -104,6 +124,7 @@ export default function HomePage() {
     setInterruptedReason(null);
     setCameraInfo(null);
     setTorchOn(false);
+    setActiveARControls(null);
     cameraControlsRef.current = null;
     setPhase('idle');
   };
@@ -225,11 +246,14 @@ export default function HomePage() {
             <ARImageScanner
               key={scannerKey}
               pages={pages}
+              contentManager={contentManager}
+              imageTargetSrc={contentManager?.getImageTargetSrc()}
               activeHighlight={activeVocab?.highlightPart}
               onProgress={setProgress}
               onReady={handleReady}
               onCameraReady={handleCameraReady}
               onCameraInterrupted={handleCameraInterrupted}
+              onActiveContentChange={setActiveARControls}
               onMetrics={showMetrics ? setMetrics : undefined}
               onTargetFound={handleFound}
               onTargetLost={handleLost}
@@ -345,6 +369,9 @@ export default function HomePage() {
             {!interruptedReason && phase === 'scanning' && <ScanReticle />}
 
             <div>
+              {phase === 'found' && activeARControls && (
+                <ARInteractionBar controls={activeARControls} />
+              )}
               {phase === 'found' && page && (
                 <VocabularyCard
                   page={page}
@@ -478,7 +505,7 @@ export default function HomePage() {
                     Sổ tay Từ vựng Ô tô (8 Units)
                   </h1>
                 </header>
-                <HandbookView pages={pages} onOpenAI={openAIModal} />
+                <HandbookView pages={pages} contentManager={contentManager} onOpenAI={openAIModal} />
               </div>
             )}
 
@@ -580,6 +607,11 @@ export default function HomePage() {
               <ModelPreview3D
                 modelType={selectedDemoPage.modelType}
                 glbUrl={selectedDemoPage.glbUrl}
+                contentItem={contentManager?.getPrimaryModelItem({
+                  targetId: selectedDemoPage.figureId,
+                  targetIndex: selectedDemoPage.targetIndex,
+                  modelType: selectedDemoPage.modelType,
+                })}
                 activeHighlight={selectedDemoPage.vocabulary[demoVocabIdx]?.highlightPart}
                 className="h-60 w-full"
               />

@@ -15,19 +15,26 @@ import {
   AUTOMOTIVE_ABBREVIATIONS,
   HANDBOOK_UNITS,
   type HandbookEntry,
-} from '@/data/handbookData';
-import type { PageContent } from '@/data/arVocabulary';
-import { speakEnglishTerm } from '@/lib/speech';
-import { vocabToAIContext, type AITutorContext } from './AITutorPanel';
+} from '@/features/handbook/data/handbookData';
+import type { PageContent } from '@/features/vocabulary/data/arVocabulary';
+import type { ARContentManager } from '@/features/ar/services/contentManager';
+import { speakEnglishTerm } from '@/lib/utils/speech';
+import {
+  vocabToAIContext,
+  type AITutorContext,
+} from '@/features/ai-tutor/components/AITutorPanel';
 
-const ModelPreview3D = dynamic(() => import('./ModelPreview3D'), { ssr: false });
+const ModelPreview3D = dynamic(() => import('@/features/models/components/ModelPreview3D'), {
+  ssr: false,
+});
 
 interface HandbookViewProps {
   pages: PageContent[] | null;
+  contentManager?: ARContentManager | null;
   onOpenAI: (context: AITutorContext) => void;
 }
 
-export default function HandbookView({ pages, onOpenAI }: HandbookViewProps) {
+export default function HandbookView({ pages, contentManager, onOpenAI }: HandbookViewProps) {
   const [selectedUnit, setSelectedUnit] = useState<string>('all');
   const [query, setQuery] = useState('');
   const [accent, setAccent] = useState<'en-GB' | 'en-US'>('en-GB');
@@ -305,6 +312,7 @@ export default function HandbookView({ pages, onOpenAI }: HandbookViewProps) {
             <div className="space-y-3 overflow-y-auto p-4">
               <ModelPreview3D
                 modelType={previewEntry.modelType}
+                contentItem={contentManager?.getPrimaryModelItem({ modelType: previewEntry.modelType })}
                 activeHighlight={previewEntry.highlightPart}
                 className="h-64 w-full"
               />

@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "defaultHandbookId": "auto-vocab-v1",
+  "handbooks": [
+    {
+      "handbookId": "auto-vocab-v1",
+      "title": "Sổ tay Từ vựng Ô tô 3D AR (English for Automobile Industry)",
+      "description": "15 sơ đồ kỹ thuật ô tô ánh xạ theo targetIndex trong public/ar/targets/targets.mind.gz. Thay đổi hoặc thêm model GLB/GLTF, video MP4, ảnh, GIF hoặc nhãn chữ ngay tại file này mà không cần sửa code hiển thị.",
+      "imageTargetSrc": "/ar/targets/targets.mind",
+      "bookDataSrc": "/ar/book.json",
+      "pages": [
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p008_0",
+          "targetId": "p008_0",
+          "targetIndex": 0,
+          "title": "Các dòng xe ô tô (Types of Car)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D biến hình theo từng dòng xe",
+              "type": "model3d",
+              "fallbackProceduralType": "carTypes",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên sơ đồ 3D",
+              "type": "text",
+              "text": "Unit 1 · Types of Car (9 dòng xe)",
+              "scale": 0.72,
+              "position": [0, 0.42, 0.06],
+              "rotationDeg": [0, 0, 0],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p014_1",
+          "targetId": "p014_1",
+          "targetIndex": 1,
+          "title": "Ngoại thất ô tô — Phần đầu & thân xe",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Ô tô ngoại thất (đầu & thân xe)",
+              "type": "model3d",
+              "fallbackProceduralType": "carExteriorFront",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên sơ đồ 3D",
+              "type": "text",
+              "text": "Unit 2 · Car Exterior (Front)",
+              "scale": 0.72,
+              "position": [0, 0.32, 0.06],
+              "rotationDeg": [0, 0, 0],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p015_0",
+          "targetId": "p015_0",
+          "targetIndex": 2,
+          "title": "Ngoại thất ô tô — Phần đuôi & bên hông",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Ô tô ngoại thất (đuôi & hông xe)",
+              "type": "model3d",
+              "fallbackProceduralType": "carExteriorRear",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p023_0",
+          "targetId": "p023_0",
+          "targetIndex": 3,
+          "title": "Nội thất khoang lái ô tô",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Khoang lái & bộ điều khiển",
+              "type": "model3d",
+              "fallbackProceduralType": "carInterior",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "sway",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p024_0",
+          "targetId": "p024_0",
+          "targetIndex": 4,
+          "title": "Bảng đồng hồ đo (Instrument Panel)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Cụm đồng hồ có kim quay sống động",
+              "type": "model3d",
+              "fallbackProceduralType": "instrumentPanel",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [8, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "sway",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p031_0",
+          "targetId": "p031_0",
+          "targetIndex": 5,
+          "title": "Hệ thống truyền lực & Khung gầm cắt bổ",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Khung gầm & truyền lực chuyển động",
+              "type": "model3d",
+              "fallbackProceduralType": "drivetrain",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p032_1",
+          "targetId": "p032_1",
+          "targetIndex": 6,
+          "title": "Động cơ đốt trong V8 (Internal Combustion Engine)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Động cơ V8 (pít-tông & dây curoa quay)",
+              "type": "model3d",
+              "fallbackProceduralType": "v8Engine",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên sơ đồ 3D",
+              "type": "text",
+              "text": "Unit 4 · V8 Internal Combustion Engine",
+              "scale": 0.72,
+              "position": [0, 0.54, 0.06],
+              "rotationDeg": [0, 0, 0],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p033_0",
+          "targetId": "p033_0",
+          "targetIndex": 7,
+          "title": "Các kiểu bố trí xi-lanh động cơ (Engine Layouts)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D So sánh In-line / V-engine / Boxer",
+              "type": "model3d",
+              "fallbackProceduralType": "engineLayouts",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p037_0",
+          "targetId": "p037_0",
+          "targetIndex": 8,
+          "title": "Xi-lanh phun xăng trực tiếp (GDI Engine)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Chu trình nổ 4 kỳ & kim phun GDI",
+              "type": "model3d",
+              "fallbackProceduralType": "gdiCylinder",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p044_0",
+          "targetId": "p044_0",
+          "targetIndex": 9,
+          "title": "Thông số kích thước ô tô (Vehicle Dimensions)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Đo kích thước & chiều dài cơ sở",
+              "type": "model3d",
+              "fallbackProceduralType": "carDimensions",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p047_0",
+          "targetId": "p047_0",
+          "targetIndex": 10,
+          "title": "Khung xe hợp kim nhôm (Aluminium Space Frame)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Khung xương hợp kim nhôm nhẹ",
+              "type": "model3d",
+              "fallbackProceduralType": "spaceFrame",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p054_0",
+          "targetId": "p054_0",
+          "targetIndex": 11,
+          "title": "Hệ thống An toàn & Túi khí (Airbags & Safety)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Xe cắt bổ bung túi khí & vùng hấp thụ lực",
+              "type": "model3d",
+              "fallbackProceduralType": "safetyAirbag",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p068_0",
+          "targetId": "p068_0",
+          "targetIndex": 12,
+          "title": "Xe pin nhiên liệu Hydro & Xe điện (Fuel Cell / EV)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Xe Fuel Cell & dòng năng lượng điện",
+              "type": "model3d",
+              "fallbackProceduralType": "fuelCellCar",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p070_0",
+          "targetId": "p070_0",
+          "targetIndex": 13,
+          "title": "Các điểm kiểm tra khoang động cơ (Sơ đồ A)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Khoang động cơ & 7 điểm bảo dưỡng",
+              "type": "model3d",
+              "fallbackProceduralType": "engineBayA",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "auto-p072_0",
+          "targetId": "p072_0",
+          "targetIndex": 14,
+          "title": "Các điểm kiểm tra khoang động cơ (Sơ đồ B)",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Mô hình 3D Khoang động cơ đặt ngang (7 điểm bảo dưỡng)",
+              "type": "model3d",
+              "fallbackProceduralType": "engineBayB",
+              "scale": 1.08,
+              "position": [0, 0, 0.24],
+              "rotationDeg": [19.5, 0, 0],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "spin",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

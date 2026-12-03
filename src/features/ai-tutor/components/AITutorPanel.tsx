@@ -10,8 +10,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import type { VocabItem } from '@/data/arVocabulary';
-import { speakEnglishTerm } from '@/lib/speech';
+import type { VocabItem } from '@/features/vocabulary/data/arVocabulary';
+import { speakEnglishTerm } from '@/lib/utils/speech';
 
 export interface AITutorContext {
   term?: string;

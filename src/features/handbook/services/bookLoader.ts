@@ -1,4 +1,4 @@
-import { CURATED_PAGES, type ARModelType, type PageContent, type VocabItem } from '@/data/arVocabulary';
+import { CURATED_PAGES, type ARModelType, type PageContent, type VocabItem } from '@/features/vocabulary/data/arVocabulary';
 
 /** Cấu trúc public/ar/book.json sinh ra từ scripts/build_book.py / scripts/filter-book.mjs */
 interface BookJson {

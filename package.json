@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "book:build": "python scripts/build_book.py",
-    "book:compile": "node scripts/compile-book.mjs"
+    "book:build": "python scripts/ar/extract-images/build_book.py",
+    "book:compile": "node scripts/ar/generate-targets/compile-book.mjs",
+    "model:inspect": "node scripts/ar/optimize-assets/inspect-glb.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.475.0",

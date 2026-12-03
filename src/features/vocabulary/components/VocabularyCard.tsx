@@ -9,8 +9,8 @@ import {
   Sparkles,
   Volume2,
 } from 'lucide-react';
-import type { PageContent, VocabItem } from '@/data/arVocabulary';
-import { isSpeechSupported, speakEnglishTerm, stopSpeech } from '@/lib/speech';
+import type { PageContent, VocabItem } from '@/features/vocabulary/data/arVocabulary';
+import { isSpeechSupported, speakEnglishTerm, stopSpeech } from '@/lib/utils/speech';
 
 interface VocabularyCardProps {
   page: PageContent;

@@ -26,7 +26,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
-const cache = path.join(root, '.cache');
+const cacheRoot = path.join(root, '.cache', 'ar');
+const processedCache = path.join(cacheRoot, 'processed');
 
 function computeTargetDimensions(width, height) {
   const ar = height / Math.max(1, width);
@@ -152,7 +153,7 @@ if (process.argv[2] === '--worker') {
 // ── Chế độ điều phối ──────────────────────────────────────────────────────────────────────────
 const fromFiguresOnly = process.argv.includes('--from-figures');
 const bookJsonPath = path.join(root, 'public', 'ar', 'book.json');
-const pagesJsonPath = path.join(cache, 'pages.json');
+const pagesJsonPath = path.join(processedCache, 'pages.json');
 
 /** @type {Array<{ id: string; filePath: string }>} */
 const entries = [];
@@ -167,7 +168,7 @@ if (fromFiguresOnly || !fs.existsSync(pagesJsonPath)) {
   const pageList = JSON.parse(fs.readFileSync(pagesJsonPath, 'utf8'));
   for (const f of pageList) {
     const id = f.replace(/\.[^.]+$/, '');
-    const cachePath = path.join(cache, 'pages', f);
+    const cachePath = path.join(processedCache, 'pages', f);
     const figPath = path.join(root, 'public', 'ar', 'figures', `${id}.jpg`);
     // Ưu tiên ảnh có kích thước lớn hơn (tránh biên dịch lại từ cache 420px cũ nếu ảnh gốc 640px sẵn có)
     let chosen = cachePath;
@@ -186,7 +187,7 @@ if (entries.length === 0) {
 }
 
 const workers = Math.max(1, Math.min(cpus().length - 1, 10, entries.length));
-const chunkDir = path.join(cache, 'chunks');
+const chunkDir = path.join(cacheRoot, 'chunks');
 fs.rmSync(chunkDir, { recursive: true, force: true });
 fs.mkdirSync(chunkDir, { recursive: true });
 
@@ -265,7 +266,9 @@ if (lowTrackWarnings > 0) {
 
 // Lưu dạng .gz; trình duyệt giải nén bằng DecompressionStream
 const raw = Buffer.from(encode({ v: version, dataList }));
-const out = path.join(root, 'public/ar/targets.mind.gz');
+const outDir = path.join(root, 'public', 'ar', 'targets');
+fs.mkdirSync(outDir, { recursive: true });
+const out = path.join(outDir, 'targets.mind.gz');
 fs.writeFileSync(out, gzipSync(raw, { level: 9 }));
 console.log(
   `\n✔ ${out}  ${(fs.statSync(out).size / 1048576).toFixed(2)} MB (gốc ${(raw.length / 1048576).toFixed(2)} MB), ` +

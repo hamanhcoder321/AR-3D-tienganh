@@ -1,4 +1,4 @@
-import { CURATED_PAGES, type ARModelType, type VocabItem } from './arVocabulary';
+import { CURATED_PAGES, type ARModelType, type VocabItem } from '@/features/vocabulary/data/arVocabulary';
 
 export interface HandbookEntry extends VocabItem {
   unitId: string;

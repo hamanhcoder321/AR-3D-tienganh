@@ -1,4 +1,22 @@
 import * as THREE from 'three';
+import type { Model3DSource } from '@/features/ar/services/contentManager';
+
+export interface ARModelPartInfo {
+  id: string;
+  label: string;
+  visible: boolean;
+}
+
+export interface ARModelStats {
+  source: Model3DSource;
+  src?: string;
+  triangles: number;
+  meshes: number;
+  materials: number;
+  textures: number;
+  animations: number;
+  loadTimeMs: number;
+}
 
 export interface ARModelRig {
   /** Nhóm gốc của mô hình 3D (đặt trong hệ trục chuẩn Three.js: +Y lên, +Z trước, kích thước ~1 đơn vị) */
@@ -7,6 +25,15 @@ export interface ARModelRig {
   update: (elapsedTime: number, highlightPart?: string) => void;
   /** Giải phóng toàn bộ Geometry & Material để không rò rỉ WebGL trên mobile */
   dispose: () => void;
+  /** Tạm dừng / phát tiếp animation (áp dụng cho cả GLB AnimationClip và mô hình cơ khí) */
+  setAnimationPaused?: (paused: boolean) => void;
+  isAnimationPaused?: () => boolean;
+  hasAnimations?: () => boolean;
+  /** Liệt kê & bật/tắt hiển thị từng thành phần (mesh/group) của mô hình 3D */
+  getParts?: () => ARModelPartInfo[];
+  setPartVisible?: (partId: string, visible: boolean) => void;
+  /** Thống kê tài nguyên hình học & thời gian nạp của mô hình */
+  getStats?: () => ARModelStats;
 }
 
 interface SavedMatState {
@@ -57,6 +84,15 @@ export class ModelBuilder {
   register(partKeys: string | string[], ...meshes: THREE.Mesh[]): void {
     const keys = Array.isArray(partKeys) ? partKeys : [partKeys];
     for (const mesh of meshes) {
+      // Lưu partKey vào userData để lớp modelLoader có thể liệt kê & bật/tắt từng bộ phận nhất quán với GLB
+      const existing = Array.isArray(mesh.userData.arPartKeys)
+        ? (mesh.userData.arPartKeys as string[])
+        : [];
+      for (const k of keys) {
+        if (!existing.includes(k)) existing.push(k);
+      }
+      mesh.userData.arPartKeys = existing;
+
       const mat = mesh.material as THREE.MeshStandardMaterial;
       if (mat && mat.emissive && !this.baseMatStates.has(mesh)) {
         this.baseMatStates.set(mesh, {

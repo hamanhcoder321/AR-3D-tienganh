@@ -33,8 +33,8 @@ AUTO_MODE = args.auto
 MAX_AUTO_TARGETS = max(1, args.max_targets)
 SHOW_W = 640                                               # độ rộng ảnh hiển thị (px)
 here = os.path.dirname(os.path.abspath(__file__))
-root = os.path.dirname(here)
-cache = os.path.join(root, ".cache")
+root = os.path.abspath(os.path.join(here, "..", "..", ".."))
+cache = os.path.join(root, ".cache", "ar", "processed")
 target_dir = os.path.join(cache, "pages")
 fig_dir = os.path.join(root, "public", "ar", "figures")
 for d in (target_dir, fig_dir):
