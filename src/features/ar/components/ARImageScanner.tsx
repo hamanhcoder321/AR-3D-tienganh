@@ -1,10 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { MindARAnchor, MindARController } from 'mind-ar/dist/mindar-image-three.prod.js';
 import type { PageContent } from '@/features/vocabulary/data/arVocabulary';
-import type { ARActiveContentControls } from '@/features/ar/components/ARInteractionBar';
 import {
   buildARPageContentBundle,
   type ARPageContentBundle,
@@ -29,14 +28,6 @@ export interface ARCameraControls {
   refocus: () => Promise<boolean>;
 }
 
-export interface ARRuntimeMetrics {
-  renderFps: number;
-  trackingFps: number;
-  cameraWidth: number;
-  cameraHeight: number;
-  residentModels: number;
-}
-
 export interface ARImageScannerProps {
   /** Danh sách sơ đồ từ vựng; chỉ số mảng == targetIndex trong targets.mind.gz */
   pages: PageContent[];
@@ -56,10 +47,6 @@ export interface ARImageScannerProps {
   onCameraReady?: (info: CameraCapabilitiesInfo, controls: ARCameraControls) => void;
   /** Camera bị gián đoạn (cuộc gọi / chuyển ứng dụng / WebGL context lost) */
   onCameraInterrupted?: (reason: string) => void;
-  /** Trả bộ điều khiển tương tác 3D & lớp nội dung cho trang đang được nhận diện */
-  onActiveContentChange?: (controls: ARActiveContentControls | null) => void;
-  /** Cập nhật thông số hiệu năng thời gian thực (~1 lần/giây) */
-  onMetrics?: (metrics: ARRuntimeMetrics) => void;
   /** Camera nhận diện đúng một sơ đồ từ vựng trong sách */
   onTargetFound?: (targetIndex: number) => void;
   /** Mất dấu trang (che khuất / rời khỏi khung hình) */
@@ -74,7 +61,7 @@ interface TargetRuntime {
   stabilizedGroup: THREE.Group;
   stabilizer: PoseStabilizer;
   placement: THREE.Group;
-  /** Nhóm chịu thao tác xoay / phóng to thu nhỏ từ cử chỉ chạm — độc lập với MindAR tracking */
+  /** Nhóm chịu thao tác chạm xoay 360° & chụm phóng to/thu nhỏ — độc lập hoàn toàn với MindAR tracking */
   interactionGroup: THREE.Group;
   overlayHolder: THREE.Group;
   frame: THREE.Group | null;
@@ -88,8 +75,10 @@ interface TargetRuntime {
 
 /** Giới hạn số trang có tài nguyên 3D/media giữ đồng thời trong VRAM (LRU) trên mobile */
 const MAX_RESIDENT_MODELS = 4;
-const MIN_USER_SCALE = 0.5;
+const MIN_USER_SCALE = 0.55;
 const MAX_USER_SCALE = 2.2;
+/** Thời gian tạm nghỉ tự xoay sau khi người dùng vừa kéo tay để giữ góc quan sát (ms) */
+const AUTO_ROTATE_RESUME_DELAY_MS = 3500;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -178,34 +167,28 @@ export default function ARImageScanner({
   onReady,
   onCameraReady,
   onCameraInterrupted,
-  onActiveContentChange,
-  onMetrics,
   onTargetFound,
   onTargetLost,
   onError,
 }: ARImageScannerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const touchSurfaceRef = useRef<HTMLDivElement>(null);
   const pagesRef = useRef(pages);
   const contentManagerRef = useRef<ARContentManager | null>(contentManager ?? null);
   const highlightRef = useRef<string | undefined>(activeHighlight);
   const enhancerRef = useRef<ControllerEnhancementHandle | null>(null);
   const cameraSessionRef = useRef<ManagedCameraSession | null>(null);
   const activeTargetIndexRef = useRef<number>(-1);
-  const runtimesRef = useRef<TargetRuntime[]>([]);
 
-  // Trạng thái cử chỉ tương tác của người dùng (xoay 1 ngón, chụm zoom 2 ngón, cuộn chuột)
+  // Trạng thái chạm xoay 360° có quán tính & chụm 2 ngón phóng to/thu nhỏ
   const interactionRef = useRef({
     rotX: 0,
     rotY: 0,
+    velX: 0,
+    velY: 0,
     scale: 1,
     dragging: false,
-  });
-  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const gestureMetaRef = useRef({
-    totalMove: 0,
-    pinched: false,
-    pinchStartDist: 0,
-    pinchStartScale: 1,
+    lastInteractAt: 0,
   });
 
   const callbacksRef = useRef({
@@ -213,8 +196,6 @@ export default function ARImageScanner({
     onReady,
     onCameraReady,
     onCameraInterrupted,
-    onActiveContentChange,
-    onMetrics,
     onTargetFound,
     onTargetLost,
     onError,
@@ -232,8 +213,6 @@ export default function ARImageScanner({
       onReady,
       onCameraReady,
       onCameraInterrupted,
-      onActiveContentChange,
-      onMetrics,
       onTargetFound,
       onTargetLost,
       onError,
@@ -244,154 +223,208 @@ export default function ARImageScanner({
     enhancerRef.current?.setPreferredTarget(preferredTargetIndex ?? null);
   }, [preferredTargetIndex]);
 
-  const emitActiveControls = useCallback((rt: TargetRuntime | null) => {
-    if (!rt || !rt.bundle) {
-      callbacksRef.current.onActiveContentChange?.(null);
-      return;
-    }
-    const bundle = rt.bundle;
-    const mgr = contentManagerRef.current;
+  // Lớp bắt cử chỉ cảm ứng native ({ passive: false }) đảm bảo xoay 360° & chụm zoom mượt 100% trên Safari iOS & Chrome Android
+  useEffect(() => {
+    const surface = touchSurfaceRef.current;
+    if (!surface) return;
 
-    const snapshot = (): ARActiveContentControls => ({
-      pageId: bundle.pageId,
-      title: rt.page.titleVi,
-      hasAnimations: bundle.hasAnimations(),
-      animationPaused: bundle.isAnimationPaused(),
-      autoRotate: bundle.isAutoRotateEnabled(),
-      zoomScale: interactionRef.current.scale,
-      parts: bundle.getParts(),
-      layers: bundle.getLayers(),
-      stats: bundle.getPrimaryStats(),
-      toggleAnimation: () => {
-        bundle.setAnimationPaused(!bundle.isAnimationPaused());
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-      toggleAutoRotate: () => {
-        bundle.setAutoRotateEnabled(!bundle.isAutoRotateEnabled());
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-      zoomBy: (delta: number) => {
+    let mode: 'none' | 'drag' | 'pinch' = 'none';
+    let lastX = 0;
+    let lastY = 0;
+    let totalMove = 0;
+    let pinchStartDist = 1;
+    let pinchStartScale = 1;
+    let lastTapAt = 0;
+    let mouseDown = false;
+
+    const triggerFocus = (clientX: number, clientY: number) => {
+      const session = cameraSessionRef.current;
+      if (!session || !session.isAlive()) return;
+      const rect = surface.getBoundingClientRect();
+      const key = Date.now();
+      setFocusPulse({ x: clientX - rect.left, y: clientY - rect.top, key });
+      void session.refocus();
+      window.setTimeout(() => {
+        setFocusPulse((prev) => (prev && prev.key === key ? null : prev));
+      }, 650);
+    };
+
+    const resetRotationAndScale = () => {
+      const u = interactionRef.current;
+      u.rotX = 0;
+      u.rotY = 0;
+      u.velX = 0;
+      u.velY = 0;
+      u.scale = 1;
+      u.lastInteractAt = 0;
+    };
+
+    const touchDist = (t0: Touch, t1: Touch) =>
+      Math.max(1, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        mode = 'drag';
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        totalMove = 0;
+        interactionRef.current.velX = 0;
+        interactionRef.current.velY = 0;
+      } else if (e.touches.length >= 2) {
+        mode = 'pinch';
+        pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = interactionRef.current.scale;
+        interactionRef.current.dragging = true;
+        interactionRef.current.lastInteractAt = performance.now();
+        e.preventDefault();
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (activeTargetIndexRef.current < 0) return;
+
+      if (e.touches.length >= 2) {
+        if (mode !== 'pinch') {
+          mode = 'pinch';
+          pinchStartDist = touchDist(e.touches[0], e.touches[1]);
+          pinchStartScale = interactionRef.current.scale;
+        }
+        e.preventDefault();
+        const dist = touchDist(e.touches[0], e.touches[1]);
         interactionRef.current.scale = clamp(
-          interactionRef.current.scale + delta,
+          pinchStartScale * (dist / pinchStartDist),
           MIN_USER_SCALE,
           MAX_USER_SCALE
         );
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-      resetTransform: () => {
-        interactionRef.current.rotX = 0;
-        interactionRef.current.rotY = 0;
-        interactionRef.current.scale = 1;
-        bundle.setAutoRotateEnabled(true);
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-      togglePart: (partId: string) => {
-        const current = bundle.getParts().find((p) => p.id === partId);
-        if (!current) return;
-        bundle.setPartVisible(partId, !current.visible);
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-      toggleLayer: (layerId: string) => {
-        const current = bundle.getLayers().find((l) => l.id === layerId);
-        if (!current) return;
-        const nextVisible = !current.visible;
-        bundle.setLayerVisible(layerId, nextVisible);
-        mgr?.setItemVisibility(bundle.pageId, layerId, nextVisible);
-        callbacksRef.current.onActiveContentChange?.(snapshot());
-      },
-    });
+        interactionRef.current.dragging = true;
+        interactionRef.current.lastInteractAt = performance.now();
+        return;
+      }
 
-    callbacksRef.current.onActiveContentChange?.(snapshot());
-  }, []);
+      if (mode === 'drag' && e.touches.length === 1) {
+        const tx = e.touches[0].clientX;
+        const ty = e.touches[0].clientY;
+        const dx = tx - lastX;
+        const dy = ty - lastY;
+        lastX = tx;
+        lastY = ty;
+        totalMove += Math.hypot(dx, dy);
 
-  const triggerFocusPulse = useCallback((clientX: number, clientY: number, host: HTMLElement) => {
-    const session = cameraSessionRef.current;
-    if (!session || !session.isAlive()) return;
-    const rect = host.getBoundingClientRect();
-    setFocusPulse({ x: clientX - rect.left, y: clientY - rect.top, key: Date.now() });
-    void session.refocus();
-    window.setTimeout(() => {
-      setFocusPulse((prev) => (prev && Date.now() - prev.key >= 650 ? null : prev));
-    }, 700);
-  }, []);
+        if (totalMove > 4) {
+          e.preventDefault();
+          const u = interactionRef.current;
+          const stepY = dx * 0.015;
+          const stepX = dy * 0.012;
+          u.rotY += stepY;
+          u.rotX += stepX;
+          u.velY = stepY;
+          u.velX = stepX;
+          u.dragging = true;
+          u.lastInteractAt = performance.now();
+        }
+      }
+    };
 
-  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        // Chuyển từ 2 ngón về 1 ngón mượt mà không nhảy góc
+        mode = 'drag';
+        lastX = e.touches[0].clientX;
+        lastY = e.touches[0].clientY;
+        totalMove = 10;
+        return;
+      }
 
-    if (pointersRef.current.size === 1) {
-      gestureMetaRef.current.totalMove = 0;
-      gestureMetaRef.current.pinched = false;
-    } else if (pointersRef.current.size === 2) {
-      const pts = Array.from(pointersRef.current.values());
-      gestureMetaRef.current.pinched = true;
-      gestureMetaRef.current.pinchStartDist = Math.max(
-        1,
-        Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)
-      );
-      gestureMetaRef.current.pinchStartScale = interactionRef.current.scale;
-      interactionRef.current.dragging = true;
-    }
-  }, []);
+      if (e.touches.length === 0) {
+        const wasTap = mode === 'drag' && totalMove <= 8;
+        mode = 'none';
+        interactionRef.current.dragging = false;
 
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
-    const prev = pointersRef.current.get(e.pointerId);
-    if (!prev) return;
+        if (wasTap) {
+          const now = performance.now();
+          if (activeTargetIndexRef.current >= 0 && now - lastTapAt < 300) {
+            // Chạm đúp để đặt lại góc xoay & kích thước mặc định
+            resetRotationAndScale();
+            lastTapAt = 0;
+          } else {
+            lastTapAt = now;
+            const changed = e.changedTouches[0];
+            if (changed) triggerFocus(changed.clientX, changed.clientY);
+          }
+        }
+      }
+    };
 
-    const dx = e.clientX - prev.x;
-    const dy = e.clientY - prev.y;
-    pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    // Hỗ trợ kéo xoay 360° & cuộn zoom bằng chuột trên laptop/desktop
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      mouseDown = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      totalMove = 0;
+      interactionRef.current.velX = 0;
+      interactionRef.current.velY = 0;
+    };
 
-    if (activeTargetIndexRef.current < 0) {
-      gestureMetaRef.current.totalMove += Math.hypot(dx, dy);
-      return;
-    }
+    const onMouseMove = (e: MouseEvent) => {
+      if (!mouseDown || activeTargetIndexRef.current < 0) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      totalMove += Math.hypot(dx, dy);
+      if (totalMove > 4) {
+        const u = interactionRef.current;
+        const stepY = dx * 0.013;
+        const stepX = dy * 0.011;
+        u.rotY += stepY;
+        u.rotX += stepX;
+        u.velY = stepY;
+        u.velX = stepX;
+        u.dragging = true;
+        u.lastInteractAt = performance.now();
+      }
+    };
 
-    if (pointersRef.current.size === 2) {
-      const pts = Array.from(pointersRef.current.values());
-      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      const ratio = dist / Math.max(1, gestureMetaRef.current.pinchStartDist);
+    const onMouseUp = (e: MouseEvent) => {
+      if (!mouseDown) return;
+      mouseDown = false;
+      interactionRef.current.dragging = false;
+      if (totalMove <= 6) {
+        triggerFocus(e.clientX, e.clientY);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (activeTargetIndexRef.current < 0) return;
+      e.preventDefault();
       interactionRef.current.scale = clamp(
-        gestureMetaRef.current.pinchStartScale * ratio,
+        interactionRef.current.scale - e.deltaY * 0.001,
         MIN_USER_SCALE,
         MAX_USER_SCALE
       );
-      interactionRef.current.dragging = true;
-    } else if (pointersRef.current.size === 1 && !gestureMetaRef.current.pinched) {
-      gestureMetaRef.current.totalMove += Math.hypot(dx, dy);
-      if (gestureMetaRef.current.totalMove > 6) {
-        interactionRef.current.dragging = true;
-        interactionRef.current.rotY += dx * 0.011;
-        interactionRef.current.rotX = clamp(interactionRef.current.rotX + dy * 0.009, -1.1, 1.1);
-      }
-    }
-  }, []);
+      interactionRef.current.lastInteractAt = performance.now();
+    };
 
-  const handlePointerUp = useCallback(
-    (e: React.PointerEvent<HTMLDivElement>) => {
-      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-      pointersRef.current.delete(e.pointerId);
+    surface.addEventListener('touchstart', onTouchStart, { passive: false });
+    surface.addEventListener('touchmove', onTouchMove, { passive: false });
+    surface.addEventListener('touchend', onTouchEnd, { passive: true });
+    surface.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    surface.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    surface.addEventListener('wheel', onWheel, { passive: false });
 
-      if (pointersRef.current.size === 0) {
-        const wasTap = !gestureMetaRef.current.pinched && gestureMetaRef.current.totalMove <= 8;
-        interactionRef.current.dragging = false;
-        if (wasTap) {
-          triggerFocusPulse(e.clientX, e.clientY, e.currentTarget);
-        }
-      }
-    },
-    [triggerFocusPulse]
-  );
-
-  const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-    if (activeTargetIndexRef.current < 0) return;
-    interactionRef.current.scale = clamp(
-      interactionRef.current.scale - e.deltaY * 0.001,
-      MIN_USER_SCALE,
-      MAX_USER_SCALE
-    );
+    return () => {
+      surface.removeEventListener('touchstart', onTouchStart);
+      surface.removeEventListener('touchmove', onTouchMove);
+      surface.removeEventListener('touchend', onTouchEnd);
+      surface.removeEventListener('touchcancel', onTouchEnd);
+      surface.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      surface.removeEventListener('wheel', onWheel);
+    };
   }, []);
 
   useEffect(() => {
@@ -414,7 +447,8 @@ export default function ARImageScanner({
 
         const pageList = pagesRef.current;
         const resolvedManager =
-          contentManagerRef.current ?? ARContentManager.fromPages(pageList, 'auto-vocab-v1', imageTargetSrc);
+          contentManagerRef.current ??
+          ARContentManager.fromPages(pageList, 'auto-vocab-v1', imageTargetSrc);
         contentManagerRef.current = resolvedManager;
 
         const targets = await loadTargets(imageTargetSrc, abortController.signal, (p) =>
@@ -498,7 +532,6 @@ export default function ARImageScanner({
         scene.add(rimLight);
 
         const runtimes: TargetRuntime[] = [];
-        runtimesRef.current = runtimes;
 
         // Quản lý bộ nhớ LRU: tự động giải phóng tài nguyên trang cũ khi vượt quá MAX_RESIDENT_MODELS
         const evictOldBundlesIfNeeded = (keepIndex: number) => {
@@ -524,7 +557,6 @@ export default function ARImageScanner({
           rt.lastUsedAt = performance.now();
           if (rt.built && rt.bundle) {
             rt.bundle.setTargetVisible(true);
-            if (activeTargetIndexRef.current === rt.targetIndex) emitActiveControls(rt);
             return;
           }
           if (rt.building) return;
@@ -553,10 +585,6 @@ export default function ARImageScanner({
             rt.overlayHolder.add(bundle.overlayRoot);
             bundle.setTargetVisible(rt.anchor.group.visible);
             evictOldBundlesIfNeeded(rt.targetIndex);
-
-            if (activeTargetIndexRef.current === rt.targetIndex) {
-              emitActiveControls(rt);
-            }
           } catch (err) {
             if (!(err instanceof DOMException && err.name === 'AbortError')) {
               console.warn('[AutoAR] Lỗi dựng nội dung AR trang:', rt.page.figureId, err);
@@ -609,7 +637,7 @@ export default function ARImageScanner({
           };
 
           anchor.onTargetFound = () => {
-            // Đảm bảo tính độc lập nghiêm ngặt giữa các trang: ẩn mọi trang khác ngay lập tức
+            // Đảm bảo chỉ hiển thị đúng 1 trang mục tiêu tại một thời điểm
             for (const other of runtimes) {
               if (other.targetIndex !== rt.targetIndex) {
                 other.stabilizedGroup.visible = false;
@@ -621,7 +649,10 @@ export default function ARImageScanner({
             if (activeTargetIndexRef.current !== rt.targetIndex) {
               interactionRef.current.rotX = 0;
               interactionRef.current.rotY = 0;
+              interactionRef.current.velX = 0;
+              interactionRef.current.velY = 0;
               interactionRef.current.scale = 1;
+              interactionRef.current.lastInteractAt = 0;
             }
             activeTargetIndexRef.current = rt.targetIndex;
 
@@ -639,7 +670,6 @@ export default function ARImageScanner({
             rt.bundle?.setTargetVisible(false);
             if (activeTargetIndexRef.current === rt.targetIndex) {
               activeTargetIndexRef.current = -1;
-              emitActiveControls(null);
             }
             enhancer?.notifyTargetLost(page.targetIndex);
             callbacksRef.current.onTargetLost?.(page.targetIndex);
@@ -651,16 +681,27 @@ export default function ARImageScanner({
         // Vòng lặp render tối ưu: bỏ qua GPU render khi đang quét trống
         const clock = new THREE.Clock();
         let canvasCleared = true;
-        let renderFrames = 0;
-        let lastMetricsTime = performance.now();
-        let lastTrackedFrames = 0;
         let loopActive = false;
 
         const renderFrame = () => {
           const dt = Math.min(0.05, Math.max(0.001, clock.getDelta()));
           const t = clock.elapsedTime;
+          const nowMs = performance.now();
           const currentHighlight = highlightRef.current;
           const activeIdx = activeTargetIndexRef.current;
+
+          // Quán tính mượt sau khi người dùng vuốt tay xoay 360°
+          const user = interactionRef.current;
+          if (!user.dragging && (Math.abs(user.velX) > 1e-4 || Math.abs(user.velY) > 1e-4)) {
+            const damping = Math.pow(0.9, dt * 60);
+            user.rotY += user.velY;
+            user.rotX += user.velX;
+            user.velY *= damping;
+            user.velX *= damping;
+          }
+          const userRecentlyInteracted =
+            user.dragging ||
+            (user.lastInteractAt > 0 && nowMs - user.lastInteractAt < AUTO_ROTATE_RESUME_DELAY_MS);
 
           let anyVisible = false;
           for (let i = 0; i < runtimes.length; i++) {
@@ -684,41 +725,20 @@ export default function ARImageScanner({
             const pop = easeOutBack(k);
             rt.placement.scale.setScalar(Math.max(0.001, pop));
 
-            // Áp dụng xoay & phóng to/thu nhỏ của người dùng lên interactionGroup (không đụng MindAR anchor)
-            const user = interactionRef.current;
+            // Áp dụng xoay 360° & phóng to/thu nhỏ của người dùng độc lập với MindAR anchor
             rt.interactionGroup.rotation.x = user.rotX;
             rt.interactionGroup.rotation.y = user.rotY;
             rt.interactionGroup.scale.setScalar(user.scale);
 
-            rt.bundle?.update(t, dt, currentHighlight, user.dragging);
+            rt.bundle?.update(t, dt, currentHighlight, userRecentlyInteracted);
           }
 
           if (anyVisible) {
             renderer.render(scene, camera);
             canvasCleared = false;
-            renderFrames += 1;
           } else if (!canvasCleared) {
             renderer.clear();
             canvasCleared = true;
-          }
-
-          const now = performance.now();
-          if (now - lastMetricsTime >= 1000) {
-            const elapsedSec = (now - lastMetricsTime) / 1000;
-            const totalTracked = enhancer?.getProcessedFrameCount() ?? 0;
-            const trackingFps = Math.round((totalTracked - lastTrackedFrames) / elapsedSec);
-            const renderFps = Math.round(renderFrames / elapsedSec);
-            lastTrackedFrames = totalTracked;
-            renderFrames = 0;
-            lastMetricsTime = now;
-
-            callbacksRef.current.onMetrics?.({
-              renderFps,
-              trackingFps,
-              cameraWidth: cameraSessionRef.current?.info.width ?? 0,
-              cameraHeight: cameraSessionRef.current?.info.height ?? 0,
-              residentModels: runtimes.filter((r) => r.built && r.bundle).length,
-            });
           }
         };
 
@@ -815,7 +835,6 @@ export default function ARImageScanner({
           cameraSessionRef.current = null;
           enhancerRef.current = null;
           activeTargetIndexRef.current = -1;
-          callbacksRef.current.onActiveContentChange?.(null);
           runtimes.forEach((rt) => {
             rt.loadAbort?.abort();
             rt.loadAbort = null;
@@ -826,7 +845,6 @@ export default function ARImageScanner({
               rt.frame = null;
             }
           });
-          runtimesRef.current = [];
           renderer.dispose();
           renderer.forceContextLoss();
           container.replaceChildren();
@@ -881,16 +899,15 @@ export default function ARImageScanner({
   }, [imageTargetSrc]);
 
   return (
-    <div
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      onWheel={handleWheel}
-      style={{ touchAction: 'none' }}
-      className="relative h-full w-full select-none"
-    >
+    <div className="relative h-full w-full select-none">
       <div ref={containerRef} className="mindar-container" aria-label="Khung camera AR" />
+      {/* Lớp cảm ứng trong suốt đặt trên video/canvas để chạm xoay 360° & chụm zoom mượt trên iOS/Android */}
+      <div
+        ref={touchSurfaceRef}
+        style={{ touchAction: 'none' }}
+        className="absolute inset-0 z-[5] cursor-grab active:cursor-grabbing"
+        aria-label="Chạm kéo xoay mô hình 3D 360 độ hoặc chụm hai ngón để phóng to thu nhỏ"
+      />
       {focusPulse && (
         <span
           key={focusPulse.key}

@@ -57,7 +57,7 @@ AR/
 ├── src/
 │   ├── app/                         # Next.js App Router (page.tsx, layout.tsx, globals.css, api/ai-tutor)
 │   ├── features/
-│   │   ├── ar/                      # components (ARImageScanner, ARInteractionBar), services (cameraManager, contentManager), lib (mindarOptimizer, arContentRenderer)
+│   │   ├── ar/                      # components (ARImageScanner), services (cameraManager, contentManager), lib (mindarOptimizer, arContentRenderer)
 │   │   ├── models/                  # components (ModelPreview3D), services (modelLoader, modelFactory), lib (modelUtils, engineModels, vehicleModels)
 │   │   ├── handbook/                # components (HandbookView), services (bookLoader), data (handbookData)
 │   │   ├── vocabulary/              # components (VocabularyCard), data (arVocabulary)

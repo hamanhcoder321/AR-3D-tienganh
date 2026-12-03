@@ -3,14 +3,12 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity,
   BookOpen,
   Box,
   Camera,
   Download,
   Flashlight,
   FlashlightOff,
-  Focus,
   Loader2,
   RefreshCw,
   Sparkles,
@@ -21,13 +19,7 @@ import AITutorPanel, {
   vocabToAIContext,
   type AITutorContext,
 } from '@/features/ai-tutor/components/AITutorPanel';
-import type {
-  ARCameraControls,
-  ARRuntimeMetrics,
-} from '@/features/ar/components/ARImageScanner';
-import ARInteractionBar, {
-  type ARActiveContentControls,
-} from '@/features/ar/components/ARInteractionBar';
+import type { ARCameraControls } from '@/features/ar/components/ARImageScanner';
 import type { CameraCapabilitiesInfo } from '@/features/ar/services/cameraManager';
 import {
   loadARContentManager,
@@ -52,7 +44,6 @@ type MainTab = 'ar' | 'handbook' | 'ai';
 export default function HomePage() {
   const [pages, setPages] = useState<PageContent[] | null>(null);
   const [contentManager, setContentManager] = useState<ARContentManager | null>(null);
-  const [activeARControls, setActiveARControls] = useState<ARActiveContentControls | null>(null);
   const [tab, setTab] = useState<MainTab>('ar');
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -61,13 +52,11 @@ export default function HomePage() {
   const [vocabIndex, setVocabIndex] = useState(0);
   const [insecure, setInsecure] = useState(false);
 
-  // Điều khiển camera AR (đèn flash, lấy nét, khôi phục khi gián đoạn, telemetry FPS)
+  // Điều khiển camera AR gọn nhẹ (đèn flash & khôi phục khi gián đoạn)
   const [scannerKey, setScannerKey] = useState(0);
   const [cameraInfo, setCameraInfo] = useState<CameraCapabilitiesInfo | null>(null);
   const [torchOn, setTorchOn] = useState(false);
   const [interruptedReason, setInterruptedReason] = useState<string | null>(null);
-  const [showMetrics, setShowMetrics] = useState(false);
-  const [metrics, setMetrics] = useState<ARRuntimeMetrics | null>(null);
   const cameraControlsRef = useRef<ARCameraControls | null>(null);
 
   // Trạng thái modal 15 sơ đồ quét & xem thử 3D / modal Trợ lý AI
@@ -112,8 +101,6 @@ export default function HomePage() {
     setInterruptedReason(null);
     setCameraInfo(null);
     setTorchOn(false);
-    setMetrics(null);
-    setActiveARControls(null);
     cameraControlsRef.current = null;
     targetRef.current = -1;
     setPhase('loading');
@@ -124,7 +111,6 @@ export default function HomePage() {
     setInterruptedReason(null);
     setCameraInfo(null);
     setTorchOn(false);
-    setActiveARControls(null);
     cameraControlsRef.current = null;
     setPhase('idle');
   };
@@ -160,10 +146,6 @@ export default function HomePage() {
     const ok = await controls.setTorch(next);
     if (ok) setTorchOn(next);
   }, [torchOn]);
-
-  const handleManualRefocus = useCallback(() => {
-    void cameraControlsRef.current?.refocus();
-  }, []);
 
   const handleReady = useCallback(() => setPhase('scanning'), []);
 
@@ -253,8 +235,6 @@ export default function HomePage() {
               onReady={handleReady}
               onCameraReady={handleCameraReady}
               onCameraInterrupted={handleCameraInterrupted}
-              onActiveContentChange={setActiveARControls}
-              onMetrics={showMetrics ? setMetrics : undefined}
               onTargetFound={handleFound}
               onTargetLost={handleLost}
               onError={handleError}
@@ -262,28 +242,20 @@ export default function HomePage() {
           </div>
 
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
-            <header className="safe-top safe-x flex items-start justify-between gap-2">
-              <div className="pointer-events-auto flex max-w-[66%] flex-col gap-1.5">
-                <div className="rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3.5 py-2 text-xs backdrop-blur-md">
-                  {phase === 'loading' && (
-                    <span className="text-slate-300">Đang khởi động AR 3D…</span>
-                  )}
-                  {phase === 'scanning' && (
-                    <span className="text-cyan-300">
-                      Quét 1 trong {pages.length} sơ đồ kỹ thuật trong sách PDF
-                    </span>
-                  )}
-                  {phase === 'found' && page && (
-                    <div className="truncate">
-                      <span className="font-semibold text-emerald-300">● {pageLabel}</span>
-                      <span className="ml-2 text-slate-200">{page.titleVi}</span>
-                    </div>
-                  )}
-                </div>
-                {showMetrics && metrics && (
-                  <div className="rounded-xl border border-cyan-500/30 bg-slate-950/85 px-2.5 py-1 font-mono text-[10px] text-cyan-200 backdrop-blur-md">
-                    {metrics.cameraWidth}×{metrics.cameraHeight} · Track {metrics.trackingFps} Hz ·
-                    3D {metrics.renderFps} FPS · Cache {metrics.residentModels}/4
+            <header className="safe-top safe-x flex items-center justify-between gap-2">
+              <div className="pointer-events-auto min-w-0 flex-1 rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3.5 py-2 text-xs backdrop-blur-md">
+                {phase === 'loading' && (
+                  <span className="text-slate-300">Đang khởi động AR 3D…</span>
+                )}
+                {phase === 'scanning' && (
+                  <span className="text-cyan-300">
+                    Quét 1 trong {pages.length} sơ đồ kỹ thuật trong sách PDF
+                  </span>
+                )}
+                {phase === 'found' && page && (
+                  <div className="truncate">
+                    <span className="font-semibold text-emerald-300">● {pageLabel}</span>
+                    <span className="ml-2 text-slate-200">{page.titleVi}</span>
                   </div>
                 )}
               </div>
@@ -308,29 +280,6 @@ export default function HomePage() {
                     )}
                   </button>
                 )}
-                {cameraInfo?.hasFocusControl && (
-                  <button
-                    type="button"
-                    onClick={handleManualRefocus}
-                    aria-label="Lấy nét lại camera"
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/80 text-white backdrop-blur-md active:bg-slate-800"
-                  >
-                    <Focus className="h-5 w-5" aria-hidden />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setShowMetrics((v) => !v)}
-                  aria-pressed={showMetrics}
-                  aria-label="Hiển thị thông số hiệu năng AR"
-                  className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:bg-slate-800 ${
-                    showMetrics
-                      ? 'border-cyan-400/60 bg-cyan-400/20 text-cyan-200'
-                      : 'border-slate-700/70 bg-slate-950/80 text-slate-300'
-                  }`}
-                >
-                  <Activity className="h-4 w-4" aria-hidden />
-                </button>
                 <button
                   type="button"
                   onClick={stopAR}
@@ -369,8 +318,12 @@ export default function HomePage() {
             {!interruptedReason && phase === 'scanning' && <ScanReticle />}
 
             <div>
-              {phase === 'found' && activeARControls && (
-                <ARInteractionBar controls={activeARControls} />
+              {phase === 'found' && page && (
+                <div className="mb-1.5 flex justify-center">
+                  <span className="rounded-full bg-slate-950/65 px-3 py-1 text-[11px] text-slate-200 backdrop-blur-sm">
+                    Vuốt ngón tay xoay 360° · Chụm 2 ngón phóng to · Chạm đúp đặt lại
+                  </span>
+                </div>
               )}
               {phase === 'found' && page && (
                 <VocabularyCard
