@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import { useMemo, useRef, useState } from 'react';
 import {
   Box,
-  ExternalLink,
   Search,
   Sparkles,
   Volume2,
@@ -164,12 +163,7 @@ export default function HandbookView({ bookData, contentManager, onOpenAI }: Han
           </p>
         ) : (
           <ul className="space-y-2.5">
-            {filteredEntries.map((entry) => {
-              const primaryWord = entry.speechText.split(',')[0].trim();
-              const dictUrl = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(
-                primaryWord.toLowerCase().replace(/\s+/g, '-')
-              )}`;
-              return (
+            {filteredEntries.map((entry) => (
                 <li
                   key={entry.id}
                   className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-3.5"
@@ -213,19 +207,6 @@ export default function HandbookView({ bookData, contentManager, onOpenAI }: Han
                     </div>
                   )}
 
-                  {entry.noteEn && (
-                    <p className="mt-2 text-xs text-slate-300">
-                      🔧 <span lang="en">{entry.noteEn}</span>
-                    </p>
-                  )}
-
-                  {entry.collocation && (
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      <span className="font-semibold text-slate-300">Collocations:</span>{' '}
-                      <span lang="en">{entry.collocation}</span>
-                    </p>
-                  )}
-
                   {entry.exampleEn && (
                     <div className="mt-2 rounded-xl bg-slate-950/60 px-3 py-2 text-xs">
                       <p lang="en" className="text-slate-200">
@@ -235,12 +216,12 @@ export default function HandbookView({ bookData, contentManager, onOpenAI }: Han
                     </div>
                   )}
 
-                  {/* Các nút hành động: Xem 3D tương tác · Hỏi AI · Link Audio */}
-                  <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {/* 2 nút hành động cân đối: Xem 3D tương tác · Hỏi AI */}
+                  <div className="mt-2.5 grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => open3DPreview(entry)}
-                      className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-3 text-xs font-semibold text-cyan-200 active:bg-cyan-500/30"
+                      className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/15 px-3 text-xs font-semibold text-cyan-200 active:bg-cyan-500/30"
                     >
                       <Box className="h-3.5 w-3.5" aria-hidden />
                       Xem mô hình 3D
@@ -248,23 +229,14 @@ export default function HandbookView({ bookData, contentManager, onOpenAI }: Han
                     <button
                       type="button"
                       onClick={() => onOpenAI(vocabToAIContext(entry, entry.unitLabel))}
-                      className="flex min-h-[38px] items-center gap-1.5 rounded-full border border-violet-500/40 bg-violet-500/15 px-3 text-xs font-semibold text-violet-200 active:bg-violet-500/30"
+                      className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-full border border-violet-500/40 bg-violet-500/15 px-3 text-xs font-semibold text-violet-200 active:bg-violet-500/30"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden />
                       Hỏi AI
                     </button>
-                    <a
-                      href={dictUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="ml-auto inline-flex min-h-[36px] items-center gap-1 text-[11px] font-medium text-slate-400 hover:text-cyan-300"
-                    >
-                      Audio từ điển <ExternalLink className="h-3 w-3" aria-hidden />
-                    </a>
                   </div>
                 </li>
-              );
-            })}
+            ))}
           </ul>
         )}
       </section>

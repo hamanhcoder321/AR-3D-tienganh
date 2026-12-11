@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
   Sparkles,
   Volume2,
 } from 'lucide-react';
@@ -50,7 +49,7 @@ export default function VocabularyCard({
 
   const speak = (text: string, kind: 'term' | 'example') => {
     if (!isSpeechSupported()) {
-      setSpeechNote('Trình duyệt không hỗ trợ Web Speech API. Bạn có thể bấm link Audio từ điển bên dưới.');
+      setSpeechNote('Trình duyệt hiện tại không hỗ trợ đọc phát âm tự động.');
       return;
     }
     setSpeechNote(null);
@@ -65,11 +64,6 @@ export default function VocabularyCard({
       },
     });
   };
-
-  const primaryWord = item.speechText.split(',')[0].trim();
-  const cambridgeAudioUrl = `https://dictionary.cambridge.org/dictionary/english/${encodeURIComponent(
-    primaryWord.toLowerCase().replace(/\s+/g, '-')
-  )}`;
 
   return (
     <section
@@ -169,7 +163,7 @@ export default function VocabularyCard({
                 aria-expanded={expanded}
                 className="flex min-h-[36px] items-center gap-1 text-xs font-medium text-cyan-300"
               >
-                {expanded ? 'Thu gọn chi tiết' : 'Chức năng, ví dụ & Audio'}
+                {expanded ? 'Thu gọn chi tiết' : 'Ví dụ & ghi chú'}
                 <ChevronDown
                   className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
                   aria-hidden
@@ -229,18 +223,10 @@ export default function VocabularyCard({
                 </p>
               )}
 
-              <div className="flex items-center justify-between border-t border-slate-800 pt-1.5 text-[11px] text-slate-400">
+              <div className="border-t border-slate-800 pt-1.5 text-[11px] text-slate-400">
                 <span>
                   #{item.number} · {page.unit}
                 </span>
-                <a
-                  href={cambridgeAudioUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-cyan-300 underline decoration-cyan-400/50 underline-offset-2"
-                >
-                  Link Audio Cambridge <ExternalLink className="h-3 w-3" aria-hidden />
-                </a>
               </div>
             </div>
           )}
