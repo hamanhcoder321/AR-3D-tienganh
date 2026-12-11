@@ -128,7 +128,7 @@ export default function ModelPreview3D({
     const studioLighting = setupStudioLighting(renderer, scene, {
       enableShadows: true,
       shadowMapSize: isCoarseMobile ? 512 : 1024,
-      exposure: 1.14,
+      exposure: 1.06,
     });
 
     // Lớp nhãn 2D CSS2DRenderer neo trực tiếp vào bộ phận trên mô hình 3D

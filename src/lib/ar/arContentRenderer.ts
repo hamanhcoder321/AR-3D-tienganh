@@ -65,19 +65,16 @@ export interface PartCalloutController {
 }
 
 /**
- * Tạo nhãn 2D nổi (CSS2DObject) neo trực tiếp vào toạ độ 3D của bộ phận đang chọn trên mô hình.
- * Hiển thị số thứ tự, tên tiếng Anh, IPA, nghĩa tiếng Việt và đối chiếu AmE mà không che khuất xe.
+ * Tạo nhãn 2D kỹ thuật siêu gọn (CSS2DObject) neo trực tiếp vào toạ độ 3D của bộ phận đang chọn.
+ * Hiển thị mảnh gồm số thứ tự + tên tiếng Anh (tránh lặp lại thẻ từ vựng phía dưới và không che khuất xe).
  */
 export function createPartCalloutController(rig: ARModelRig): PartCalloutController {
   const wrapper = document.createElement('div');
   wrapper.className = 'ar-callout-root';
   wrapper.setAttribute('aria-hidden', 'true');
 
-  const card = document.createElement('div');
-  card.className = 'ar-callout-card';
-
-  const header = document.createElement('div');
-  header.className = 'ar-callout-header';
+  const tag = document.createElement('div');
+  tag.className = 'ar-callout-tag';
 
   const numBadge = document.createElement('span');
   numBadge.className = 'ar-callout-num';
@@ -86,22 +83,8 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
   termSpan.className = 'ar-callout-term';
   termSpan.lang = 'en';
 
-  header.appendChild(numBadge);
-  header.appendChild(termSpan);
-
-  const ipaLine = document.createElement('div');
-  ipaLine.className = 'ar-callout-ipa';
-
-  const viLine = document.createElement('div');
-  viLine.className = 'ar-callout-vi';
-
-  const ameLine = document.createElement('div');
-  ameLine.className = 'ar-callout-ame';
-
-  card.appendChild(header);
-  card.appendChild(ipaLine);
-  card.appendChild(viLine);
-  card.appendChild(ameLine);
+  tag.appendChild(numBadge);
+  tag.appendChild(termSpan);
 
   const stem = document.createElement('div');
   stem.className = 'ar-callout-stem';
@@ -109,7 +92,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
   const dot = document.createElement('div');
   dot.className = 'ar-callout-dot';
 
-  wrapper.appendChild(card);
+  wrapper.appendChild(tag);
   wrapper.appendChild(stem);
   wrapper.appendChild(dot);
 
@@ -119,7 +102,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
   calloutObj.visible = false;
   rig.root.add(calloutObj);
 
-  const targetPos = new THREE.Vector3(0, 0.3, 0);
+  const targetPos = new THREE.Vector3(0, 0.24, 0);
   const scratchAnchor = new THREE.Vector3();
   let initializedPos = false;
   let currentId: string | null = null;
@@ -147,16 +130,6 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
         currentId = item.id;
         numBadge.textContent = `#${item.number}`;
         termSpan.textContent = item.term;
-        ipaLine.textContent = item.ipa ?? '';
-        ipaLine.style.display = item.ipa ? 'block' : 'none';
-        viLine.textContent = item.meaningVi;
-        if (item.americanEnglish) {
-          ameLine.textContent = `AmE: ${item.americanEnglish}`;
-          ameLine.style.display = 'inline-block';
-        } else {
-          ameLine.textContent = '';
-          ameLine.style.display = 'none';
-        }
       }
 
       const partKey = item.highlightPart;
@@ -165,7 +138,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
       if (resolved) {
         targetPos.copy(resolved);
       } else {
-        targetPos.set(0, 0.3, 0);
+        targetPos.set(0, 0.24, 0);
       }
 
       if (!initializedPos) {
@@ -180,7 +153,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
     },
     update: (dt) => {
       if (!calloutObj.visible) return;
-      const alpha = 1 - Math.exp(-12 * Math.min(0.05, Math.max(0.004, dt)));
+      const alpha = 1 - Math.exp(-14 * Math.min(0.05, Math.max(0.004, dt)));
       calloutObj.position.lerp(targetPos, alpha);
     },
     dispose: () => {

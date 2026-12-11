@@ -64,7 +64,7 @@ export function setupStudioLighting(
   const {
     enableShadows = true,
     shadowMapSize = 512,
-    exposure = 1.12,
+    exposure = 1.06,
   } = options;
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -101,8 +101,8 @@ export function setupStudioLighting(
   scene.add(hemi);
   lights.push(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-  keyLight.position.set(1.5, 2.4, 2.2);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+  keyLight.position.set(1.6, 2.5, 2.3);
   if (enableShadows) {
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(shadowMapSize, shadowMapSize);
@@ -189,7 +189,11 @@ export function enableShadowsOnModel(root: THREE.Object3D, envMapIntensity = 1.1
   });
 }
 
-/** Tính điểm neo cục bộ (đỉnh trên + tâm ngang của bounding box theo `root`) cho một danh sách Object3D */
+/**
+ * Tính điểm neo cục bộ (theo `root`) cho một danh sách Object3D.
+ * Với các bộ phận đối xứng hai bên (gương, cửa, đèn, bánh xe…), chọn đối tượng chính gần người xem nhất
+ * thay vì gộp bounding box cả 2 bên (tránh kéo điểm neo vào giữa nóc xe).
+ */
 export function computeLocalAnchorForObjects(
   root: THREE.Object3D,
   objects: THREE.Object3D[],
@@ -199,28 +203,20 @@ export function computeLocalAnchorForObjects(
 
   root.updateMatrixWorld(true);
   const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const worldBox = new THREE.Box3();
-  const meshBox = new THREE.Box3();
-  let hasBounds = false;
+  const visibleObjects = objects.filter((o) => o.visible);
+  if (visibleObjects.length === 0) return null;
 
-  for (const obj of objects) {
-    if (!obj.visible) continue;
-    meshBox.setFromObject(obj);
-    if (meshBox.isEmpty()) continue;
-    if (!hasBounds) {
-      worldBox.copy(meshBox);
-      hasBounds = true;
-    } else {
-      worldBox.union(meshBox);
-    }
-  }
+  // Ưu tiên object có đánh dấu `userData.arAnchorPrimary`, nếu không chọn object đầu tiên để neo đúng vào 1 bộ phận thực tế
+  const primary =
+    visibleObjects.find((o) => Boolean(o.userData?.arAnchorPrimary)) ?? visibleObjects[0];
 
-  if (!hasBounds) return null;
+  const meshBox = new THREE.Box3().setFromObject(primary);
+  if (meshBox.isEmpty()) return null;
 
   const anchorWorld = new THREE.Vector3(
-    (worldBox.min.x + worldBox.max.x) * 0.5,
-    worldBox.max.y + 0.035,
-    (worldBox.min.z + worldBox.max.z) * 0.5
+    (meshBox.min.x + meshBox.max.x) * 0.5,
+    meshBox.max.y + 0.018,
+    (meshBox.min.z + meshBox.max.z) * 0.5
   );
   return out.copy(anchorWorld).applyMatrix4(invRoot);
 }
@@ -240,6 +236,7 @@ export class ModelBuilder {
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
   private readonly highlightMap = new Map<string, THREE.Mesh[]>();
+  private readonly anchorPointMap = new Map<string, THREE.Object3D>();
   private readonly baseMatStates = new Map<THREE.Mesh, SavedMatState>();
   private readonly skipRestoreMeshes = new Set<THREE.Mesh>();
   private readonly activeSet = new Set<THREE.Mesh>();
@@ -318,6 +315,11 @@ export class ModelBuilder {
     this.skipRestoreMeshes.add(mesh);
   }
 
+  /** Đăng ký một điểm neo 3D chính xác gắn vào Object3D (di chuyển theo animation của xe/bộ phận) */
+  registerAnchor(partKey: string, anchorObject: THREE.Object3D): void {
+    this.anchorPointMap.set(partKey, anchorObject);
+  }
+
   /** Trả về danh sách mesh của một bộ phận đã đăng ký */
   getPartMeshes(partKey: string): THREE.Mesh[] {
     return this.highlightMap.get(partKey) ?? [];
@@ -325,6 +327,14 @@ export class ModelBuilder {
 
   /** Tính điểm neo 3D cục bộ (theo `this.root`) của bộ phận để gắn nhãn 2D CSS2DObject */
   getPartAnchor(partKey: string, out = new THREE.Vector3()): THREE.Vector3 | null {
+    const exactAnchor = this.anchorPointMap.get(partKey);
+    if (exactAnchor) {
+      this.root.updateMatrixWorld(true);
+      const invRoot = new THREE.Matrix4().copy(this.root.matrixWorld).invert();
+      const worldPos = new THREE.Vector3();
+      exactAnchor.getWorldPosition(worldPos);
+      return out.copy(worldPos).applyMatrix4(invRoot);
+    }
     const list = this.highlightMap.get(partKey);
     if (!list || list.length === 0) return null;
     return computeLocalAnchorForObjects(this.root, list, out);

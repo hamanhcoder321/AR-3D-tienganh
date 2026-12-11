@@ -233,19 +233,19 @@ export default function HomePage() {
 
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
             <header className="safe-top safe-x flex items-center justify-between gap-2">
-              <div className="pointer-events-auto min-w-0 flex-1 rounded-2xl border border-slate-700/60 bg-slate-950/80 px-3.5 py-2 text-xs backdrop-blur-md">
+              <div className="pointer-events-auto min-w-0 flex-1 rounded-full border border-white/10 bg-slate-950/70 px-3 py-1.5 text-[11px] backdrop-blur-md">
                 {phase === 'loading' && (
                   <span className="text-slate-300">Đang khởi động AR 3D…</span>
                 )}
                 {phase === 'scanning' && (
                   <span className="text-cyan-300">
-                    Quét 1 trong {pages.length} sơ đồ ngoại thất Unit 2 (góc trước / góc sau)
+                    Quét 1 trong {pages.length} sơ đồ ngoại thất Unit 2
                   </span>
                 )}
                 {phase === 'found' && page && (
                   <div className="truncate">
                     <span className="font-semibold text-emerald-300">● {pageLabel}</span>
-                    <span className="ml-2 text-slate-200">{page.titleVi}</span>
+                    <span className="ml-1.5 text-slate-200">{page.titleVi}</span>
                   </div>
                 )}
               </div>
@@ -256,13 +256,13 @@ export default function HomePage() {
                   onClick={() => setShowCallout((v) => !v)}
                   aria-pressed={showCallout}
                   aria-label={showCallout ? 'Ẩn nhãn 2D trên mô hình 3D' : 'Hiện nhãn 2D trên mô hình 3D'}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
                     showCallout
-                      ? 'border-cyan-400/70 bg-cyan-400/20 text-cyan-200'
-                      : 'border-slate-700/70 bg-slate-950/80 text-slate-300 active:bg-slate-800'
+                      ? 'border-cyan-400/60 bg-cyan-400/20 text-cyan-200'
+                      : 'border-white/15 bg-slate-950/70 text-slate-300 active:bg-slate-800'
                   }`}
                 >
-                  <Tag className="h-5 w-5" aria-hidden />
+                  <Tag className="h-4 w-4" aria-hidden />
                 </button>
                 {cameraInfo?.hasTorch && (
                   <button
@@ -270,16 +270,16 @@ export default function HomePage() {
                     onClick={() => void handleToggleTorch()}
                     aria-pressed={torchOn}
                     aria-label={torchOn ? 'Tắt đèn flash hỗ trợ sáng' : 'Bật đèn flash hỗ trợ sáng'}
-                    className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
                       torchOn
                         ? 'border-amber-400/70 bg-amber-400/25 text-amber-200'
-                        : 'border-slate-700/70 bg-slate-950/80 text-white active:bg-slate-800'
+                        : 'border-white/15 bg-slate-950/70 text-white active:bg-slate-800'
                     }`}
                   >
                     {torchOn ? (
-                      <FlashlightOff className="h-5 w-5" aria-hidden />
+                      <FlashlightOff className="h-4 w-4" aria-hidden />
                     ) : (
-                      <Flashlight className="h-5 w-5" aria-hidden />
+                      <Flashlight className="h-4 w-4" aria-hidden />
                     )}
                   </button>
                 )}
@@ -287,9 +287,9 @@ export default function HomePage() {
                   type="button"
                   onClick={stopAR}
                   aria-label="Dừng quét AR và quay lại"
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-700/70 bg-slate-950/80 text-white backdrop-blur-md active:bg-slate-800"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-950/70 text-white backdrop-blur-md active:bg-slate-800"
                 >
-                  <X className="h-5 w-5" aria-hidden />
+                  <X className="h-4 w-4" aria-hidden />
                 </button>
               </div>
             </header>
@@ -322,9 +322,9 @@ export default function HomePage() {
 
             <div>
               {phase === 'found' && page && (
-                <div className="mb-1.5 flex justify-center">
-                  <span className="rounded-full bg-slate-950/65 px-3 py-1 text-[11px] text-slate-200 backdrop-blur-sm">
-                    Vuốt ngón tay xoay 360° · Chụm 2 ngón phóng to · Chạm đúp đặt lại
+                <div className="mb-1 flex justify-center">
+                  <span className="rounded-full border border-white/10 bg-slate-950/55 px-2.5 py-0.5 text-[10px] text-slate-300 backdrop-blur-sm">
+                    Vuốt xoay 360° · Chụm phóng to · Chạm đúp đặt lại
                   </span>
                 </div>
               )}

@@ -457,7 +457,7 @@ export async function loadConfiguredModel3D(
     try {
       return await loadGLTFModelRig({
         url: item.src,
-        pivot: item.pivot ?? 'center',
+        pivot: item.pivot ?? 'bottom',
         autoPlayAnimation: item.autoPlayAnimation !== false,
         enableDraco: item.enableDraco !== false,
         enableMeshopt: item.enableMeshopt !== false,

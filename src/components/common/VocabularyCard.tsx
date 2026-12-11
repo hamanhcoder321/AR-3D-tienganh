@@ -76,9 +76,9 @@ export default function VocabularyCard({
       aria-label={`Từ vựng #${item.number}: ${item.term}`}
       className="animate-slide-up safe-bottom safe-x pointer-events-auto w-full"
     >
-      <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-cyan-400/35 bg-slate-950/92 shadow-2xl shadow-cyan-950/60 backdrop-blur-md">
+      <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-cyan-400/30 bg-slate-950/88 shadow-2xl shadow-cyan-950/50 backdrop-blur-md">
         {/* Thanh chip đánh số theo sơ đồ — bấm chip nào, bộ phận đó phát sáng trên mô hình 3D AR */}
-        <div className="flex gap-1.5 overflow-x-auto px-4 pt-3 [scrollbar-width:none]">
+        <div className="flex gap-1.5 overflow-x-auto px-3.5 pt-2.5 [scrollbar-width:none]">
           {page.vocabulary.map((v, i) => (
             <ChipButton
               key={v.id}
@@ -91,7 +91,7 @@ export default function VocabularyCard({
           ))}
         </div>
 
-        <div className="px-4 pb-3.5 pt-2.5">
+        <div className="px-3.5 pb-3 pt-2">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-[11px] font-medium text-emerald-300/90">

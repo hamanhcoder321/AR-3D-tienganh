@@ -548,11 +548,11 @@ export default function ARImageScanner({
           Boolean(window.matchMedia?.('(pointer: coarse)').matches);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isCoarseMobile ? 1.5 : 2));
 
-        // Ánh sáng studio PBR (PMREMGenerator + RoomEnvironment) + đổ bóng mềm kiểm soát hiệu năng mobile
+        // Ánh sáng studio PBR (PMREMGenerator + RoomEnvironment) + đổ bóng mềm cân bằng exposure cho mobile
         const studioLighting = setupStudioLighting(renderer, scene, {
           enableShadows: true,
           shadowMapSize: isCoarseMobile ? 512 : 1024,
-          exposure: 1.14,
+          exposure: 1.05,
         });
 
         // Lớp phủ nhãn gọi tên bộ phận 2D (CSS2DRenderer) neo trực tiếp trong không gian 3D

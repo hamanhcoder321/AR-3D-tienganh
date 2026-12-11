@@ -94,7 +94,7 @@ dialog::backdrop {
   pointer-events: none;
 }
 
-/* Nhãn gọi tên bộ phận 2D (CSS2DObject) neo trực tiếp trên mô hình 3D */
+/* Nhãn gọi tên bộ phận 2D kỹ thuật gọn nhẹ (CSS2DObject) neo trực tiếp vào bộ phận 3D */
 .ar-callout-root {
   display: flex;
   flex-direction: column;
@@ -102,7 +102,7 @@ dialog::backdrop {
   pointer-events: none;
   user-select: none;
   opacity: 0;
-  transition: opacity 0.2s ease-out;
+  transition: opacity 0.18s ease-out;
   will-change: transform, opacity;
 }
 
@@ -110,24 +110,19 @@ dialog::backdrop {
   opacity: 1;
 }
 
-.ar-callout-card {
-  max-width: 196px;
-  padding: 6px 10px;
-  border-radius: 12px;
+.ar-callout-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 172px;
+  padding: 3px 8px 3px 5px;
+  border-radius: 9999px;
   border: 1px solid rgba(56, 189, 248, 0.55);
-  background: rgba(2, 6, 23, 0.84);
+  background: rgba(2, 6, 23, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.6), 0 0 12px rgba(34, 211, 238, 0.22);
-  text-align: center;
-  line-height: 1.25;
-}
-
-.ar-callout-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+  box-shadow: 0 4px 14px rgba(2, 6, 23, 0.45);
+  white-space: nowrap;
 }
 
 .ar-callout-num {
@@ -139,53 +134,34 @@ dialog::backdrop {
   background: rgba(34, 211, 238, 0.22);
   color: #67e8f9;
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
+  line-height: 1.2;
 }
 
 .ar-callout-term {
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.ar-callout-ipa {
-  margin-top: 2px;
-  color: #67e8f9;
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 10px;
-}
-
-.ar-callout-vi {
-  margin-top: 2px;
-  color: #fcd34d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f8fafc;
   font-size: 11px;
   font-weight: 600;
-}
-
-.ar-callout-ame {
-  margin-top: 3px;
-  padding: 1px 6px;
-  border-radius: 9999px;
-  background: rgba(99, 102, 241, 0.28);
-  color: #c7d2fe;
-  font-size: 9.5px;
-  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
 }
 
 .ar-callout-stem {
-  width: 1.5px;
-  height: 16px;
-  background: linear-gradient(to bottom, rgba(56, 189, 248, 0.85), rgba(34, 211, 238, 0.25));
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(to bottom, rgba(56, 189, 248, 0.8), rgba(34, 211, 238, 0.25));
 }
 
 .ar-callout-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 9999px;
   background: #22d3ee;
   border: 1.5px solid #ffffff;
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.9);
 }
 
 @media (prefers-reduced-motion: reduce) {
