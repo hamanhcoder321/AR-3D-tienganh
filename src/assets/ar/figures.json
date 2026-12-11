@@ -1,0 +1,22 @@
+{
+  "_doc": "Danh sách 2 sơ đồ ngoại thất ô tô của Unit 2: The Exterior. Thứ tự mảng khớp 100% với targetIndex trong public/ar/targets/targets.mind.gz.",
+  "include": [
+    "unit2_exterior_front",
+    "unit2_exterior_rear"
+  ],
+  "targets": [
+    {
+      "targetIndex": 0,
+      "figureId": "unit2_exterior_front",
+      "file": "public/ar/figures/unit2_exterior_front.jpg",
+      "label": "Unit 2 — Ngoại thất góc trước (1–15)"
+    },
+    {
+      "targetIndex": 1,
+      "figureId": "unit2_exterior_rear",
+      "file": "public/ar/figures/unit2_exterior_rear.jpg",
+      "label": "Unit 2 — Ngoại thất góc sau (16–27)"
+    }
+  ],
+  "crops": {}
+}

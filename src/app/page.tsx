@@ -12,29 +12,32 @@ import {
   Loader2,
   RefreshCw,
   Sparkles,
+  Tag,
   Volume2,
   X,
 } from 'lucide-react';
-import AITutorPanel, {
-  vocabToAIContext,
-  type AITutorContext,
-} from '@/features/ai-tutor/components/AITutorPanel';
-import type { ARCameraControls } from '@/features/ar/components/ARImageScanner';
-import type { CameraCapabilitiesInfo } from '@/features/ar/services/cameraManager';
+import AITutorPanel from '@/components/ar/AITutorPanel';
+import type { ARCameraControls } from '@/components/ar/ARImageScanner';
+import HandbookView from '@/components/common/HandbookView';
+import VocabularyCard from '@/components/common/VocabularyCard';
+import ChipButton from '@/components/ui/ChipButton';
+import IconButton from '@/components/ui/IconButton';
+import ModalDialog from '@/components/ui/ModalDialog';
+import { vocabToAIContext, type AITutorContext } from '@/lib/api/ai-tutor';
+import { loadBookData } from '@/lib/ar/bookLoader';
+import type { CameraCapabilitiesInfo } from '@/lib/ar/cameraManager';
 import {
   loadARContentManager,
   type ARContentManager,
-} from '@/features/ar/services/contentManager';
-import HandbookView from '@/features/handbook/components/HandbookView';
-import { loadBook } from '@/features/handbook/services/bookLoader';
-import VocabularyCard from '@/features/vocabulary/components/VocabularyCard';
-import type { PageContent, VocabItem } from '@/features/vocabulary/data/arVocabulary';
+} from '@/lib/ar/contentManager';
+import { AR_PATHS, AR_SCANNER_CONFIG } from '@/lib/constants/ar-config';
+import type { BookData, PageContent, VocabItem } from '@/lib/constants/vocabulary';
 
 // MindAR + Three.js WebGL chỉ chạy phía trình duyệt → tắt SSR hoàn toàn
-const ARImageScanner = dynamic(() => import('@/features/ar/components/ARImageScanner'), {
+const ARImageScanner = dynamic(() => import('@/components/ar/ARImageScanner'), {
   ssr: false,
 });
-const ModelPreview3D = dynamic(() => import('@/features/models/components/ModelPreview3D'), {
+const ModelPreview3D = dynamic(() => import('@/components/ar/ModelPreview3D'), {
   ssr: false,
 });
 
@@ -42,8 +45,9 @@ type Phase = 'idle' | 'loading' | 'scanning' | 'found';
 type MainTab = 'ar' | 'handbook' | 'ai';
 
 export default function HomePage() {
-  const [pages, setPages] = useState<PageContent[] | null>(null);
+  const [bookData, setBookData] = useState<BookData | null>(null);
   const [contentManager, setContentManager] = useState<ARContentManager | null>(null);
+  const pages = bookData?.pages ?? null;
   const [tab, setTab] = useState<MainTab>('ar');
   const [phase, setPhase] = useState<Phase>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +60,7 @@ export default function HomePage() {
   const [scannerKey, setScannerKey] = useState(0);
   const [cameraInfo, setCameraInfo] = useState<CameraCapabilitiesInfo | null>(null);
   const [torchOn, setTorchOn] = useState(false);
+  const [showCallout, setShowCallout] = useState(true);
   const [interruptedReason, setInterruptedReason] = useState<string | null>(null);
   const cameraControlsRef = useRef<ARCameraControls | null>(null);
 
@@ -71,14 +76,14 @@ export default function HomePage() {
 
   useEffect(() => {
     setInsecure(!window.isSecureContext);
-    loadBook()
-      .then(async (loadedPages) => {
-        setPages(loadedPages);
-        const mgr = await loadARContentManager('/ar/content-manifest.json', loadedPages);
+    loadBookData()
+      .then(async (loaded) => {
+        setBookData(loaded);
+        const mgr = await loadARContentManager(AR_PATHS.CONTENT_MANIFEST, loaded.pages);
         setContentManager(mgr);
       })
       .catch((e: unknown) =>
-        setError(e instanceof Error ? e.message : 'Không tải được dữ liệu sách.')
+        setError(e instanceof Error ? e.message : 'Không tải được dữ liệu Unit 2.')
       );
   }, []);
 
@@ -164,7 +169,10 @@ export default function HomePage() {
 
   const handleLost = useCallback(() => {
     clearLostTimer();
-    lostTimer.current = setTimeout(() => setPhase('scanning'), 1400);
+    lostTimer.current = setTimeout(
+      () => setPhase('scanning'),
+      AR_SCANNER_CONFIG.TARGET_LOST_GRACE_MS
+    );
   }, [clearLostTimer]);
 
   const handleError = useCallback((message: string) => {
@@ -190,27 +198,7 @@ export default function HomePage() {
     return Array.from(map.entries());
   }, [pages]);
 
-  const pageLabel = page
-    ? page.printedPage
-      ? `Trang ${page.printedPage}`
-      : `PDF trang ${page.pdfPage}`
-    : '';
-
-  const handleBackdropClick = (
-    e: React.MouseEvent<HTMLDialogElement>,
-    ref: React.RefObject<HTMLDialogElement | null>,
-    onCloseExtra?: () => void
-  ) => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    const r = dialog.getBoundingClientRect();
-    const outside =
-      e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    if (outside) {
-      dialog.close();
-      onCloseExtra?.();
-    }
-  };
+  const pageLabel = page ? `Target #${page.targetIndex + 1}` : '';
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-slate-950 text-slate-50">
@@ -231,6 +219,8 @@ export default function HomePage() {
               contentManager={contentManager}
               imageTargetSrc={contentManager?.getImageTargetSrc()}
               activeHighlight={activeVocab?.highlightPart}
+              activeVocab={activeVocab ?? null}
+              showCallout={showCallout}
               onProgress={setProgress}
               onReady={handleReady}
               onCameraReady={handleCameraReady}
@@ -249,7 +239,7 @@ export default function HomePage() {
                 )}
                 {phase === 'scanning' && (
                   <span className="text-cyan-300">
-                    Quét 1 trong {pages.length} sơ đồ kỹ thuật trong sách PDF
+                    Quét 1 trong {pages.length} sơ đồ ngoại thất Unit 2 (góc trước / góc sau)
                   </span>
                 )}
                 {phase === 'found' && page && (
@@ -261,6 +251,19 @@ export default function HomePage() {
               </div>
 
               <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowCallout((v) => !v)}
+                  aria-pressed={showCallout}
+                  aria-label={showCallout ? 'Ẩn nhãn 2D trên mô hình 3D' : 'Hiện nhãn 2D trên mô hình 3D'}
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
+                    showCallout
+                      ? 'border-cyan-400/70 bg-cyan-400/20 text-cyan-200'
+                      : 'border-slate-700/70 bg-slate-950/80 text-slate-300 active:bg-slate-800'
+                  }`}
+                >
+                  <Tag className="h-5 w-5" aria-hidden />
+                </button>
                 {cameraInfo?.hasTorch && (
                   <button
                     type="button"
@@ -351,35 +354,36 @@ export default function HomePage() {
               <div className="safe-top safe-x mx-auto flex min-h-full max-w-lg flex-col justify-center gap-5 pb-8 pt-6">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
-                    AutoAR Handbook · 3D AR + Audio + AI
+                    Unit 2 · The Exterior · 3D AR + Audio + AI
                   </span>
                   <h1 className="mt-3 text-3xl font-bold leading-tight text-white">
-                    Sổ tay Từ vựng Ô tô 3D AR thông minh
+                    Ngoại thất Ô tô 3D AR — Unit 2: The Exterior
                   </h1>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    Quét camera vào <b>{pages ? `${pages.length} sơ đồ kỹ thuật` : 'các sơ đồ kỹ thuật'}</b>{' '}
-                    đã lọc từ giáo trình <i>English for Automobile Industry</i> — mô hình{' '}
-                    <b className="text-cyan-300">3D AR chuyển động</b> sẽ nổi trực tiếp trên trang
-                    sách kèm phiên âm IPA, Audio UK/US và Trợ lý AI.
+                    Quét camera vào <b>{pages ? `${pages.length} sơ đồ ngoại thất` : '2 sơ đồ ngoại thất'}</b>{' '}
+                    (góc trước 1–15 &amp; góc sau 16–27) — mô hình{' '}
+                    <b className="text-cyan-300">3D AR chuyển động</b> sẽ nổi trực tiếp kèm{' '}
+                    <b>{bookData ? `${bookData.handbookEntries.length} từ vựng trọng tâm` : '34 từ vựng trọng tâm'}</b>,
+                    phiên âm IPA, phân biệt BrE/AmE, Audio UK/US và Trợ lý AI.
                   </p>
                 </div>
 
-                {/* 3 trụ cột sản phẩm thi Khởi nghiệp sáng tạo */}
+                {/* 3 trụ cột sản phẩm */}
                 <div className="grid grid-cols-3 gap-2">
                   <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
                     <Box className="mx-auto h-5 w-5 text-cyan-300" aria-hidden />
                     <p className="mt-1 text-xs font-semibold text-white">3D AR Động</p>
-                    <p className="text-[11px] text-slate-400">15 sơ đồ lọc sạch</p>
+                    <p className="text-[11px] text-slate-400">2 sơ đồ (27 bộ phận)</p>
                   </div>
                   <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
                     <Volume2 className="mx-auto h-5 w-5 text-amber-300" aria-hidden />
                     <p className="mt-1 text-xs font-semibold text-white">Audio UK/US</p>
-                    <p className="text-[11px] text-slate-400">Đọc từ & ví dụ</p>
+                    <p className="text-[11px] text-slate-400">34 từ Unit 2 &amp; BrE/AmE</p>
                   </div>
                   <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
                     <Sparkles className="mx-auto h-5 w-5 text-violet-300" aria-hidden />
                     <p className="mt-1 text-xs font-semibold text-white">Trợ lý AI</p>
-                    <p className="text-[11px] text-slate-400">Giải thích & Quiz</p>
+                    <p className="text-[11px] text-slate-400">Giải thích &amp; Quiz</p>
                   </div>
                 </div>
 
@@ -414,7 +418,7 @@ export default function HomePage() {
                     ) : (
                       <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
                     )}
-                    Bắt đầu quét AR trên sách PDF
+                    Bắt đầu quét AR — Unit 2 Ngoại thất
                   </button>
 
                   <button
@@ -427,22 +431,22 @@ export default function HomePage() {
                     className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 text-sm font-semibold text-slate-100 active:bg-slate-800 disabled:opacity-50"
                   >
                     <Box className="h-4 w-4 text-cyan-300" aria-hidden />
-                    Xem 15 sơ đồ quét được & Ảnh mẫu test ngay
+                    Xem 2 sơ đồ Unit 2 &amp; Ảnh mẫu test ngay
                   </button>
                 </div>
 
                 {/* Hướng dẫn nhanh 3 bước */}
                 <ol className="space-y-1.5 rounded-2xl border border-slate-800/80 bg-slate-900/40 p-3.5 text-xs leading-relaxed text-slate-300">
                   <li>
-                    <b className="text-cyan-300">1.</b> Mở giáo trình PDF trên laptop hoặc dùng bản
-                    in sổ tay (chỉ cần quét <b>15 sơ đồ kỹ thuật</b> có bộ phận xe).
+                    <b className="text-cyan-300">1.</b> Mở 1 trong <b>2 sơ đồ ngoại thất Unit 2</b>{' '}
+                    (góc trước 1–15 hoặc góc sau 16–27) trên màn hình laptop hoặc bản in.
                   </li>
                   <li>
                     <b className="text-cyan-300">2.</b> Bấm <b>“Bắt đầu quét AR”</b> và hướng camera
-                    sau vào hình sơ đồ — mô hình <b>3D chuyển động</b> sẽ nổi lên ngay trên giấy.
+                    sau vào hình sơ đồ — mô hình <b>ô tô 3D</b> sẽ nổi lên ngay trên hình.
                   </li>
                   <li>
-                    <b className="text-cyan-300">3.</b> Chạm từng chip từ vựng để <b>tô sáng đúng bộ phận 3D</b>, nghe phát âm UK/US hoặc bấm <b>Hỏi AI</b>.
+                    <b className="text-cyan-300">3.</b> Chạm từng chip đánh số (1–27) để <b>tô sáng đúng bộ phận 3D</b>, nghe phát âm UK/US hoặc bấm <b>Hỏi AI</b>.
                   </li>
                 </ol>
               </div>
@@ -452,13 +456,17 @@ export default function HomePage() {
               <div className="safe-top safe-x mx-auto max-w-2xl pb-8 pt-4">
                 <header className="mb-4">
                   <p className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
-                    Automotive English Vocabulary Handbook
+                    Unit 2 · The Exterior — Vocabulary Handbook
                   </p>
                   <h1 className="mt-1 text-2xl font-bold text-white">
-                    Sổ tay Từ vựng Ô tô (8 Units)
+                    Sổ tay Từ vựng Ngoại thất Ô tô (34 từ)
                   </h1>
                 </header>
-                <HandbookView pages={pages} contentManager={contentManager} onOpenAI={openAIModal} />
+                <HandbookView
+                  bookData={bookData}
+                  contentManager={contentManager}
+                  onOpenAI={openAIModal}
+                />
               </div>
             )}
 
@@ -517,32 +525,29 @@ export default function HomePage() {
         </>
       )}
 
-      {/* ═══════════════════════ MODAL 15 SƠ ĐỒ QUÉT & XEM THỬ 3D ═══════════════════════ */}
-      <dialog
-        ref={galleryDialogRef}
-        aria-labelledby="gallery-dialog-title"
-        onClick={(e) =>
-          handleBackdropClick(e, galleryDialogRef, () => setSelectedDemoPage(null))
-        }
-        className="m-auto w-[min(94vw,38rem)] max-h-[90dvh] overflow-hidden rounded-3xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+      {/* ═══════════════════════ MODAL 2 SƠ ĐỒ UNIT 2 & XEM THỬ 3D ═══════════════════════ */}
+      <ModalDialog
+        dialogRef={galleryDialogRef}
+        labelledBy="gallery-dialog-title"
+        onBackdropClose={() => setSelectedDemoPage(null)}
+        className="w-[min(94vw,38rem)] max-h-[90dvh] border-slate-700 bg-slate-900"
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
           <h1 id="gallery-dialog-title" className="text-base font-bold text-white">
             {selectedDemoPage
               ? selectedDemoPage.titleVi
-              : `15 sơ đồ từ vựng quét AR (${pages?.length ?? 0})`}
+              : `Sơ đồ ngoại thất Unit 2 quét AR (${pages?.length ?? 0})`}
           </h1>
-          <button
-            type="button"
+          <IconButton
             onClick={() => {
               galleryDialogRef.current?.close();
               setSelectedDemoPage(null);
             }}
             aria-label="Đóng danh sách sơ đồ"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-800 text-white active:bg-slate-700"
+            className="bg-slate-800 text-white active:bg-slate-700"
           >
             <X className="h-5 w-5" aria-hidden />
-          </button>
+          </IconButton>
         </div>
 
         <div className="max-h-[calc(90dvh-4rem)] overflow-y-auto p-4 text-sm">
@@ -553,7 +558,7 @@ export default function HomePage() {
                 onClick={() => setSelectedDemoPage(null)}
                 className="min-h-[36px] text-xs font-semibold text-cyan-300"
               >
-                ← Quay lại danh sách 15 sơ đồ
+                ← Quay lại danh sách sơ đồ Unit 2
               </button>
 
               {/* Xem trực tiếp mô hình 3D sẽ nổi lên khi quét sơ đồ này */}
@@ -566,37 +571,33 @@ export default function HomePage() {
                   modelType: selectedDemoPage.modelType,
                 })}
                 activeHighlight={selectedDemoPage.vocabulary[demoVocabIdx]?.highlightPart}
+                activeVocab={selectedDemoPage.vocabulary[demoVocabIdx] ?? null}
                 className="h-60 w-full"
               />
 
               <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
                 {selectedDemoPage.vocabulary.map((v, i) => (
-                  <button
+                  <ChipButton
                     key={v.id}
-                    type="button"
+                    active={i === demoVocabIdx}
                     onClick={() => setDemoVocabIdx(i)}
                     aria-pressed={i === demoVocabIdx}
-                    className={`min-h-[34px] shrink-0 rounded-full px-3 text-xs font-medium ${
-                      i === demoVocabIdx
-                        ? 'bg-cyan-400 text-slate-950'
-                        : 'bg-slate-800 text-slate-300'
-                    }`}
                   >
-                    {v.term.split(' / ')[0].replace(/\s*\(.*?\)/g, '')}
-                  </button>
+                    {v.number}. {v.term}
+                  </ChipButton>
                 ))}
               </div>
 
-              {/* Ảnh gốc trong PDF dùng để test quét ngay bằng điện thoại */}
+              {/* Ảnh gốc dùng để test quét ngay bằng điện thoại */}
               <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-300">
-                    Ảnh mục tiêu trong PDF (Tr. {selectedDemoPage.printedPage} · PDF{' '}
-                    {selectedDemoPage.pdfPage})
+                    Ảnh mục tiêu AR (Target #{selectedDemoPage.targetIndex} ·{' '}
+                    {selectedDemoPage.vocabulary.length} bộ phận)
                   </span>
                   <a
                     href={selectedDemoPage.figureSrc}
-                    download={`${selectedDemoPage.figureId}-target.jpg`}
+                    download={`${selectedDemoPage.figureId}.jpg`}
                     className="inline-flex min-h-[34px] items-center gap-1 rounded-full bg-slate-800 px-3 text-xs font-semibold text-cyan-300"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden /> Tải ảnh test
@@ -604,7 +605,7 @@ export default function HomePage() {
                 </div>
                 <img
                   src={selectedDemoPage.figureSrc}
-                  alt={`Sơ đồ ${selectedDemoPage.titleVi} trong sách PDF`}
+                  alt={`Sơ đồ ${selectedDemoPage.titleVi}`}
                   className="mx-auto max-h-56 rounded-xl bg-white object-contain p-1"
                 />
               </div>
@@ -612,10 +613,10 @@ export default function HomePage() {
           ) : (
             <div className="space-y-4">
               <p className="text-xs leading-relaxed text-slate-300">
-                Đã lọc bỏ 22 ảnh mô tả/hội thoại/biển báo thừa, chỉ giữ đúng{' '}
-                <b className="text-cyan-300">15 sơ đồ từ vựng kỹ thuật</b>. Mỗi sơ đồ đều gắn một{' '}
-                <b>mô hình 3D AR chuyển động riêng</b>. Bấm vào bất kỳ sơ đồ nào để xem thử 3D hoặc
-                tải ảnh mẫu test ngay.
+                Unit 2: The Exterior gồm{' '}
+                <b className="text-cyan-300">2 sơ đồ ngoại thất chuẩn hóa</b> (góc trước 1–15 và
+                góc sau 16–27) gắn trực tiếp với mô hình <b>ô tô 3D tương tác</b>. Bấm vào sơ đồ
+                bên dưới để xem thử 3D hoặc tải ảnh mẫu quét AR ngay.
               </p>
 
               {grouped.map(([unit, list]) => (
@@ -637,7 +638,7 @@ export default function HomePage() {
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-bold text-white">{p.titleVi}</p>
                           <p className="font-mono text-[11px] text-amber-300">
-                            Tr. {p.printedPage ?? '-'} · PDF {p.pdfPage} · {p.vocabulary.length} từ
+                            Target #{p.targetIndex} · {p.vocabulary.length} bộ phận
                           </p>
                           <p className="truncate text-[11px] text-emerald-300">
                             ✦ {p.modelLabelVi}
@@ -661,21 +662,20 @@ export default function HomePage() {
             </div>
           )}
         </div>
-      </dialog>
+      </ModalDialog>
 
       {/* ═══════════════════════ MODAL TRỢ LÝ AI (MỞ NGAY TỪ CAMERA AR / SỔ TAY) ═══════════════════════ */}
-      <dialog
-        ref={aiDialogRef}
-        aria-labelledby="ai-tutor-title"
-        onClick={(e) => handleBackdropClick(e, aiDialogRef)}
-        className="m-auto h-[min(86dvh,42rem)] w-[min(94vw,34rem)] overflow-hidden rounded-3xl border border-violet-500/35 bg-slate-950 p-0 text-slate-100 shadow-2xl"
+      <ModalDialog
+        dialogRef={aiDialogRef}
+        labelledBy="ai-tutor-title"
+        className="h-[min(86dvh,42rem)] w-[min(94vw,34rem)] border-violet-500/35 bg-slate-950"
       >
         <AITutorPanel
           context={aiContext}
           inModal
           onClose={() => aiDialogRef.current?.close()}
         />
-      </dialog>
+      </ModalDialog>
     </div>
   );
 }

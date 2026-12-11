@@ -28,3 +28,5 @@ next-env.d.ts
 
 # build cache (ảnh trang PDF, file trung gian)
 /.cache/
+
+UNIT 2.docx

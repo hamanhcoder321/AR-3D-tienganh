@@ -1,97 +1,108 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
-import {
-  ALL_HANDBOOK_ENTRIES,
-  AUTOMOTIVE_ABBREVIATIONS,
-  WORKSHOP_PHRASES,
-} from '@/features/handbook/data/handbookData';
+import type { AITutorRequest, QuizQuestion } from '@/lib/api/ai-tutor';
+import type { BookUsefulPhrase, VocabItem } from '@/lib/constants/vocabulary';
 
-interface TutorRequest {
-  question?: string;
-  mode?: 'chat' | 'explain' | 'dialogue' | 'quiz' | 'tips';
-  context?: {
-    term?: string;
-    ipa?: string;
-    vietnamese?: string;
-    unit?: string;
-    collocation?: string;
-    exampleEn?: string;
-    technicalNote?: string;
-    brE?: string;
-    amE?: string;
-  };
+interface ServerBookCache {
+  unit: string;
+  entries: VocabItem[];
+  usefulPhrases: BookUsefulPhrase[];
 }
 
-interface QuizQuestion {
-  question: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
+let cachedBook: ServerBookCache | null = null;
+
+function getUnit2Book(): ServerBookCache {
+  if (cachedBook) return cachedBook;
+
+  const bookPath = path.join(process.cwd(), 'public', 'ar', 'book.json');
+  const raw = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as {
+    unit?: string;
+    pages?: Array<{ vocab?: VocabItem[] }>;
+    extendedVocabulary?: VocabItem[];
+    usefulPhrases?: BookUsefulPhrase[];
+  };
+
+  const entries: VocabItem[] = [
+    ...(raw.pages ?? []).flatMap((p) => p.vocab ?? []),
+    ...(raw.extendedVocabulary ?? []),
+  ];
+
+  cachedBook = {
+    unit: raw.unit ?? 'Unit 2. The Exterior',
+    entries,
+    usefulPhrases: raw.usefulPhrases ?? [],
+  };
+  return cachedBook;
 }
 
 /**
- * Tạo bài tập trắc nghiệm nhanh 3 câu từ Sổ tay từ vựng ô tô (ưu tiên đúng từ/Unit đang xem).
+ * Tạo bài tập trắc nghiệm nhanh 3 câu từ bộ 34 từ vựng Unit 2 (The Exterior).
  */
-function buildQuickQuiz(focusTerm?: string, focusUnit?: string): QuizQuestion[] {
-  const pool = ALL_HANDBOOK_ENTRIES;
+function buildQuickQuiz(focusTerm?: string): QuizQuestion[] {
+  const { entries: pool } = getUnit2Book();
+  if (pool.length === 0) return [];
+
   const focusEntry = focusTerm
     ? pool.find((e) => e.term.toLowerCase() === focusTerm.toLowerCase())
     : undefined;
 
-  const sameUnit = focusUnit
-    ? pool.filter((e) => e.unitLabel.toLowerCase().includes(focusUnit.slice(0, 6).toLowerCase()))
-    : [];
-  const candidates = [
-    ...(focusEntry ? [focusEntry] : []),
-    ...sameUnit.filter((e) => e.id !== focusEntry?.id),
-    ...pool,
-  ];
-
-  const picked: typeof pool = [];
+  const candidates = [...(focusEntry ? [focusEntry] : []), ...pool];
+  const picked: VocabItem[] = [];
   const seen = new Set<string>();
+
   for (const item of candidates) {
-    if (seen.has(item.id)) continue;
-    seen.add(item.id);
+    const key = item.term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
     picked.push(item);
     if (picked.length === 3) break;
   }
 
   return picked.map((target, idx) => {
     const distractors = pool
-      .filter((e) => e.id !== target.id && e.vietnamese !== target.vietnamese)
-      .sort((a, b) => ((a.id.charCodeAt(0) + idx * 7) % 13) - ((b.id.charCodeAt(0) + idx * 5) % 13))
+      .filter(
+        (e) =>
+          e.term.toLowerCase() !== target.term.toLowerCase() &&
+          e.meaningVi !== target.meaningVi
+      )
+      .sort(
+        (a, b) =>
+          ((a.number * 7 + idx * 5) % 19) - ((b.number * 5 + idx * 7) % 19)
+      )
       .slice(0, 3);
 
     const askEnglish = idx === 1;
     const rawOptions = askEnglish
       ? [target.term, ...distractors.map((d) => d.term)]
-      : [target.vietnamese, ...distractors.map((d) => d.vietnamese)];
+      : [target.meaningVi, ...distractors.map((d) => d.meaningVi)];
 
-    // Xáo trộn ổn định vị trí đáp án đúng
     const shift = (target.term.length + idx) % rawOptions.length;
     const rotated = rawOptions.map((_, i) => rawOptions[(i + shift) % rawOptions.length]);
     const correctIndex = rotated.indexOf(rawOptions[0]);
 
     return {
       question: askEnglish
-        ? `Thuật ngữ tiếng Anh nào có nghĩa là "${target.vietnamese}"?`
-        : `Thuật ngữ "${target.term}" (${target.ipa}) trong ngành ô tô nghĩa là gì?`,
+        ? `Thuật ngữ ngoại thất tiếng Anh nào có nghĩa là "${target.meaningVi}"?`
+        : `Bộ phận #${target.number} "${target.term}" (${target.ipa}) nghĩa là gì?`,
       options: rotated,
       correctIndex,
-      explanation: `${target.term} (${target.ipa}) = ${target.vietnamese}. ${
-        target.technicalNote ?? target.exampleVi ?? ''
-      }`.trim(),
+      explanation: `${target.term} (${target.ipa}) = ${target.meaningVi}.${
+        target.americanEnglish ? ` (AmE: ${target.americanEnglish}).` : ''
+      } ${target.noteEn ?? ''}`.trim(),
     };
   });
 }
 
 /**
- * Bộ máy AI tri thức chuyên ngành Ô tô tích hợp sẵn (hoạt động tức thì 100% không cần API key).
+ * Bộ máy AI tri thức Unit 2 (The Exterior) tích hợp sẵn — hoạt động tức thì không cần API key.
  */
-function buildLocalTutorAnswer(req: TutorRequest): {
+function buildLocalTutorAnswer(req: AITutorRequest): {
   reply: string;
   quiz?: QuizQuestion[];
   provider: 'builtin-automotive-ai';
 } {
+  const { unit, entries, usefulPhrases } = getUnit2Book();
   const mode = req.mode ?? 'chat';
   const ctx = req.context ?? {};
   const q = (req.question ?? '').trim();
@@ -99,56 +110,60 @@ function buildLocalTutorAnswer(req: TutorRequest): {
 
   if (mode === 'quiz' || /trắc nghiệm|kiểm tra|quiz|test/i.test(qLow)) {
     return {
-      reply: `Mình đã tạo nhanh 3 câu hỏi trắc nghiệm chuyên ngành ô tô${
+      reply: `Mình đã tạo nhanh 3 câu hỏi trắc nghiệm **${unit}**${
         ctx.term ? ` xoay quanh "${ctx.term}"` : ''
       }. Bạn chọn đáp án trực tiếp bên dưới nhé!`,
-      quiz: buildQuickQuiz(ctx.term, ctx.unit),
+      quiz: buildQuickQuiz(ctx.term),
       provider: 'builtin-automotive-ai',
     };
   }
 
-  // Tìm xem người dùng đang hỏi về viết tắt (ABS, ECU, GDI, OBD, RPM, VIN...) hay không
-  const matchedAbbr = AUTOMOTIVE_ABBREVIATIONS.find(
-    (a) =>
-      new RegExp(`\\b${a.abbr}\\b`, 'i').test(q) ||
-      qLow.includes(a.fullForm.toLowerCase())
-  );
+  // Tìm từ vựng khớp trong 34 từ Unit 2 (theo term, americanEnglish, nghĩa Việt, hoặc số thứ tự #1-#34)
+  const numMatch = q.match(/#?(\d{1,2})\b/);
+  const matchedByNumber = numMatch
+    ? entries.find((e) => e.number === Number(numMatch[1]))
+    : undefined;
 
-  // Tìm xem người dùng có nhắc tới 1 thuật ngữ bất kỳ trong Sổ tay không
   const matchedEntry =
-    ALL_HANDBOOK_ENTRIES.find(
+    entries.find(
       (e) =>
-        qLow.length >= 3 &&
-        (qLow.includes(e.term.split(' / ')[0].replace(/\s*\(.*?\)/g, '').toLowerCase()) ||
-          qLow.includes(e.vietnamese.toLowerCase()))
+        qLow.length >= 2 &&
+        (qLow.includes(e.term.toLowerCase()) ||
+          (e.americanEnglish && qLow.includes(e.americanEnglish.toLowerCase())) ||
+          qLow.includes(e.meaningVi.toLowerCase()))
     ) ??
+    matchedByNumber ??
     (ctx.term
-      ? ALL_HANDBOOK_ENTRIES.find((e) => e.term.toLowerCase() === ctx.term!.toLowerCase())
+      ? entries.find((e) => e.term.toLowerCase() === ctx.term!.toLowerCase())
       : undefined);
 
-  const term = matchedEntry?.term ?? ctx.term ?? 'internal combustion engine';
-  const ipa = matchedEntry?.ipa ?? ctx.ipa ?? '/ˈen.dʒɪn/';
-  const vi = matchedEntry?.vietnamese ?? ctx.vietnamese ?? 'động cơ đốt trong';
-  const note = matchedEntry?.technicalNote ?? ctx.technicalNote;
+  const number = matchedEntry?.number ?? ctx.number;
+  const term = matchedEntry?.term ?? ctx.term ?? 'bonnet';
+  const ipa = matchedEntry?.ipa ?? ctx.ipa ?? '/ˈbɒnɪt/';
+  const meaningVi = matchedEntry?.meaningVi ?? ctx.meaningVi ?? 'nắp ca-pô';
+  const noteEn = matchedEntry?.noteEn ?? ctx.noteEn;
   const exampleEn = matchedEntry?.exampleEn ?? ctx.exampleEn;
-  const exampleVi = matchedEntry?.exampleVi;
+  const exampleVi = matchedEntry?.exampleVi ?? ctx.exampleVi;
   const collocation = matchedEntry?.collocation ?? ctx.collocation;
-  const brE = matchedEntry?.brE ?? ctx.brE;
-  const amE = matchedEntry?.amE ?? ctx.amE;
+  const americanEnglish = matchedEntry?.americanEnglish ?? ctx.americanEnglish;
 
   if (mode === 'dialogue' || /hội thoại|giao tiếp|xưởng|khách hàng|dialogue/i.test(qLow)) {
-    const phrase = WORKSHOP_PHRASES[Math.abs(term.length) % WORKSHOP_PHRASES.length];
+    const phrase =
+      usefulPhrases[Math.abs(term.length) % Math.max(1, usefulPhrases.length)] ?? {
+        en: 'Open the bonnet and inspect the engine compartment.',
+        vi: 'Mở nắp ca-pô và kiểm tra khoang động cơ.',
+      };
     return {
       reply: [
-        `🔧 **Hội thoại xưởng dịch vụ với từ "${term}" (${vi}):**`,
+        `🔧 **Hội thoại xưởng dịch vụ — ${unit} với từ "${term}" (${meaningVi}):**`,
         '',
-        `**Customer (Khách hàng):** Good morning. I think there is a problem with the **${term.split(' / ')[0]}** on my car.`,
-        `*(Chào anh. Tôi nghĩ phần ${vi} trên xe tôi đang có vấn đề.)*`,
+        `**Customer (Khách hàng):** Good morning. Please check the **${term}** on my car — it seems damaged.`,
+        `*(Chào anh. Nhờ anh kiểm tra giúp phần ${meaningVi} trên xe tôi — hình như nó bị hư hỏng.)*`,
         '',
-        `**Technician (Kỹ thuật viên):** ${phrase.en} Let me inspect the **${term.split(' / ')[0]}** right away.`,
-        `*(${phrase.vi} Để tôi kiểm tra ngay bộ phận ${vi} cho anh/chị.)*`,
+        `**Technician (Kỹ thuật viên):** Sure! Let me inspect the **${term}** right away. ${phrase.en}`,
+        `*(Được ngay ạ! Để tôi kiểm tra ${meaningVi} liền. ${phrase.vi})*`,
         '',
-        `**Technician:** ${exampleEn ?? `We will check the ${term} and replace any worn parts if necessary.`}`,
+        exampleEn ? `**Câu mẫu Unit 2:** "${exampleEn}"` : '',
         exampleVi ? `*(${exampleVi})*` : '',
       ]
         .filter(Boolean)
@@ -159,65 +174,51 @@ function buildLocalTutorAnswer(req: TutorRequest): {
 
   if (mode === 'tips' || /mẹo|nhớ|phân biệt|anh-anh|anh-mỹ|bre|ame|cụm từ/i.test(qLow)) {
     const lines = [
-      `🎯 **Mẹo ghi nhớ & cụm từ cho "${term}" (${ipa}):**`,
-      `• **Nghĩa chuẩn kỹ thuật:** ${vi}.`,
+      `🎯 **Mẹo ghi nhớ & Anh–Anh / Anh–Mỹ cho ${number ? `#${number} ` : ''}"${term}" (${ipa}):**`,
+      `• **Nghĩa tiếng Việt:** ${meaningVi}.`,
     ];
+    if (americanEnglish) {
+      lines.push(
+        `• **Phân biệt BrE / AmE:** Anh–Anh dùng **${term}** · Anh–Mỹ dùng **${americanEnglish}** (rất hay gặp trong bài kiểm tra Unit 2!).`
+      );
+    }
     if (collocation) {
       lines.push(`• **Cụm từ đi kèm (Collocations):** ${collocation}`);
     }
-    if (brE || amE) {
-      lines.push(
-        `• **Phân biệt Anh-Anh / Anh-Mỹ:** BrE dùng **${brE ?? term}** · AmE dùng **${amE ?? term}** (hay ra trong bài thi!).`
-      );
-    } else {
-      lines.push(
-        `• **Mẹo nhớ nhanh:** Hãy bật mô hình 3D AR và đọc to 3 lần theo nhịp: *"${term} — ${vi}"* kết hợp chỉ tay vào đúng bộ phận đang phát sáng.`
-      );
+    if (noteEn) {
+      lines.push(`• **Mô tả chức năng (Key):** ${noteEn}`);
     }
     if (exampleEn) {
-      lines.push(`• **Câu mẫu:** "${exampleEn}"`);
+      lines.push(`• **Ví dụ:** "${exampleEn}"${exampleVi ? ` — *${exampleVi}*` : ''}`);
     }
     return { reply: lines.join('\n'), provider: 'builtin-automotive-ai' };
   }
 
-  if (mode === 'explain' || matchedEntry || matchedAbbr) {
-    if (matchedAbbr && (!matchedEntry || q.trim().length <= 12)) {
-      return {
-        reply: [
-          `📘 **Giải thích viết tắt ${matchedAbbr.abbr}:**`,
-          `• **Tên đầy đủ:** ${matchedAbbr.fullForm}`,
-          `• **Nghĩa tiếng Việt:** ${matchedAbbr.vietnamese}`,
-          `• **Ứng dụng thực tế:** Thường gặp trên bảng đồng hồ cảnh báo, tài liệu sửa chữa và máy chẩn đoán OBD-II trong xưởng dịch vụ ô tô.`,
-        ].join('\n'),
-        provider: 'builtin-automotive-ai',
-      };
-    }
-
+  if (mode === 'explain' || matchedEntry) {
     const lines = [
-      `⚙️ **Giải thích kỹ thuật — ${term}** (${ipa})`,
-      `• **Nghĩa tiếng Việt:** ${vi}`,
+      `⚙️ **Giải thích bộ phận ${number ? `#${number} — ` : ''}${term}** (${ipa})`,
+      `• **Nghĩa tiếng Việt:** ${meaningVi}`,
     ];
-    if (note) lines.push(`• **Nguyên lý & vai trò:** ${note}`);
-    if (collocation) lines.push(`• **Cụm từ hay gặp:** ${collocation}`);
+    if (noteEn) lines.push(`• **Chức năng (English note):** ${noteEn}`);
+    if (americanEnglish) {
+      lines.push(`• **Tiếng Anh–Mỹ (AmE):** **${americanEnglish}** (Anh–Anh: **${term}**)`);
+    }
+    if (collocation) lines.push(`• **Collocations:** ${collocation}`);
     if (exampleEn) {
-      lines.push(`• **Ví dụ chuẩn:** "${exampleEn}"`);
+      lines.push(`• **Ví dụ:** "${exampleEn}"`);
       if (exampleVi) lines.push(`  → *${exampleVi}*`);
     }
-    if (brE && amE) {
-      lines.push(`• **Lưu ý BrE / AmE:** Anh-Anh gọi là **${brE}**, Anh-Mỹ gọi là **${amE}**.`);
-    }
     return { reply: lines.join('\n'), provider: 'builtin-automotive-ai' };
   }
 
-  // Trả lời chung thông minh dựa trên câu hỏi tự do
   return {
     reply: [
-      `🤖 **Trợ lý AI Từ vựng Ô tô (AutoAR)** đã nhận câu hỏi: *"${q}"*`,
+      `🤖 **Trợ lý AI — ${unit} (AutoAR)** đã nhận câu hỏi: *"${q}"*`,
       '',
-      `Bạn có thể hỏi trực tiếp tên bất kỳ bộ phận hoặc viết tắt nào trong 8 Unit (ví dụ: *piston, crankshaft, GDI, ABS, ECU, wheelbase, fuel cell, bonnet vs hood*), hoặc chọn 1 trong 4 nút gợi ý nhanh phía trên:`,
-      `• **Giải thích nguyên lý** bộ phận đang xem trên 3D AR`,
-      `• **Tạo hội thoại xưởng dịch vụ** song ngữ Anh–Việt`,
-      `• **Làm trắc nghiệm nhanh** 3 câu ôn bài ngay lập tức`,
+      `Bạn có thể hỏi bất kỳ bộ phận nào trong **34 từ vựng Unit 2** (ví dụ: *bonnet vs hood, wing vs fender, windscreen, wheel arch, rear light, exhaust pipe, spare tyre, wheel nut, jack* hoặc gõ số *#1*–*#34*), hoặc bấm 1 trong 4 gợi ý nhanh phía trên:`,
+      `• **Giải thích chức năng** bộ phận đang xem trên 3D AR`,
+      `• **Hội thoại xưởng dịch vụ** song ngữ Anh–Việt`,
+      `• **Trắc nghiệm 3 câu** ôn bài Unit 2 ngay lập tức`,
     ].join('\n'),
     provider: 'builtin-automotive-ai',
   };
@@ -225,9 +226,8 @@ function buildLocalTutorAnswer(req: TutorRequest): {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as TutorRequest;
+    const body = (await request.json()) as AITutorRequest;
 
-    // Nếu câu hỏi là quiz, trả quiz tương tác cấu trúc chuẩn luôn để UI chấm điểm trực tiếp
     if (body.mode === 'quiz') {
       return NextResponse.json(buildLocalTutorAnswer(body));
     }
@@ -236,10 +236,10 @@ export async function POST(request: Request) {
     if (geminiKey) {
       const ctx = body.context ?? {};
       const systemPrompt = [
-        'Bạn là Trợ lý AI chuyên dạy Tiếng Anh Chuyên Ngành Công Nghệ Kỹ Thuật Ô Tô cho sinh viên cao đẳng/đại học Việt Nam (giáo trình English for Automobile Industry).',
-        'Trả lời ngắn gọn, súc tích (tối đa 140 từ), rõ ràng bằng tiếng Việt kết hợp thuật ngữ tiếng Anh chính xác, thân thiện, dễ đọc trên màn hình điện thoại.',
+        'Bạn là Trợ lý AI chuyên dạy Tiếng Anh Chuyên Ngành Công Nghệ Kỹ Thuật Ô Tô — Unit 2: The Exterior (Ngoại thất ô tô) cho sinh viên Việt Nam.',
+        'Trả lời ngắn gọn, súc tích (tối đa 140 từ), rõ ràng bằng tiếng Việt kết hợp thuật ngữ tiếng Anh chính xác, dễ đọc trên điện thoại.',
         ctx.term
-          ? `Ngữ cảnh hiện tại sinh viên đang quét mô hình 3D AR của từ: "${ctx.term}" (${ctx.ipa ?? ''}) = "${ctx.vietnamese ?? ''}" thuộc ${ctx.unit ?? ''}.`
+          ? `Ngữ cảnh hiện tại sinh viên đang học bộ phận ${ctx.number ? `#${ctx.number} ` : ''}"${ctx.term}" (${ctx.ipa ?? ''}) = "${ctx.meaningVi ?? ''}"${ctx.americanEnglish ? ` (AmE: ${ctx.americanEnglish})` : ''}.`
           : '',
       ]
         .filter(Boolean)
@@ -250,8 +250,8 @@ export async function POST(request: Request) {
         (body.mode === 'dialogue'
           ? `Viết 1 đoạn hội thoại ngắn 3 lượt giữa kỹ thuật viên và khách hàng tại xưởng dịch vụ có dùng từ "${ctx.term}", kèm dịch tiếng Việt.`
           : body.mode === 'tips'
-            ? `Cho mẹo ghi nhớ nhanh, phân biệt Anh-Anh / Anh-Mỹ (nếu có) và 3 cụm từ chuyên ngành cho từ "${ctx.term}".`
-            : `Giải thích ngắn gọn cấu tạo, nguyên lý hoạt động và cách dùng từ "${ctx.term}" trong ngành ô tô.`);
+            ? `Cho mẹo ghi nhớ nhanh, phân biệt Anh-Anh / Anh-Mỹ (nếu có) và cụm từ chuyên ngành cho từ "${ctx.term}".`
+            : `Giải thích ngắn gọn vị trí, chức năng và cách dùng từ "${ctx.term}" trong ngoại thất ô tô.`);
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
