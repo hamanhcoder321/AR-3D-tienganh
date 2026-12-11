@@ -325,32 +325,96 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
   pinAnchor('sunroof', 0.02, 0.218, 0);
 
   // ── 4. KÍNH CHẮN GIÓ (3. windscreen) & CẦN GẠT NƯỚC (4. windscreen wiper) ──────────────────
+  // Đặt kính và 2 cần gạt nước chung trong windscreenGroup nằm nổi chuẩn trên mặt ngoài cột A (không bị bevel cabin che)
+  const windscreenGroup = new THREE.Group();
+  windscreenGroup.position.set(0.194, 0.144, 0);
+  windscreenGroup.rotation.z = 0.72;
+  car.add(windscreenGroup);
+
   const windscreen = new THREE.Mesh(
-    b.geo(new THREE.BoxGeometry(0.014, 0.17, 0.285)),
+    b.geo(new THREE.BoxGeometry(0.012, 0.165, 0.282)),
     glassMat
   );
-  windscreen.position.set(0.182, 0.132, 0);
-  windscreen.rotation.z = 0.68;
-  car.add(windscreen);
+  windscreenGroup.add(windscreen);
   b.register('windscreen', windscreen);
-  pinAnchor('windscreen', 0.18, 0.155, visibleSide * 0.05);
+  pinAnchor('windscreen', 0.012, 0.02, visibleSide * 0.055, windscreenGroup);
+
+  // Nẹp chân kính chắn gió (cowl)
+  const cowlStrip = new THREE.Mesh(
+    b.geo(new THREE.BoxGeometry(0.014, 0.014, 0.288)),
+    trimDarkMat
+  );
+  cowlStrip.position.set(0.005, -0.082, 0);
+  windscreenGroup.add(cowlStrip);
+
+  // 2 Cần gạt nước chi tiết nổi hẳn trên mặt ngoài kính chắn gió (x = +0.011)
+  const wiperArmMat = b.physMat({
+    color: 0x334155,
+    metalness: 0.72,
+    roughness: 0.28,
+    clearcoat: 0.35,
+  });
+  const wiperBladeMat = b.stdMat({
+    color: 0x090d16,
+    roughness: 0.75,
+    metalness: 0.12,
+  });
+  const wiperSpineMat = b.physMat({
+    color: 0xcbd5e1,
+    metalness: 0.88,
+    roughness: 0.2,
+    clearcoat: 0.4,
+  });
 
   const wipers: THREE.Group[] = [];
-  [-0.065, 0.065].forEach((z) => {
+  [-0.078, 0.042].forEach((zPos) => {
     const wp = new THREE.Group();
-    wp.position.set(0.232, 0.084, z);
-    wp.rotation.z = 0.68;
-    const arm = new THREE.Mesh(
-      b.geo(new THREE.BoxGeometry(0.008, 0.105, 0.01)),
+    wp.position.set(0.011, -0.072, zPos);
+
+    // Chụp trục xoay cần gạt
+    const hub = new THREE.Mesh(
+      b.geo(new THREE.CylinderGeometry(0.008, 0.009, 0.01, 14)),
       trimDarkMat
     );
-    arm.position.y = 0.052;
+    hub.rotation.z = Math.PI / 2;
+    wp.add(hub);
+
+    // Thanh cần gạt kim loại
+    const arm = new THREE.Mesh(
+      b.geo(new THREE.BoxGeometry(0.005, 0.056, 0.008)),
+      wiperArmMat
+    );
+    arm.position.set(0.003, 0.028, 0);
     wp.add(arm);
-    car.add(wp);
+
+    // Khớp nối giữa cần gạt và lưỡi gạt
+    const clip = new THREE.Mesh(
+      b.geo(new THREE.BoxGeometry(0.007, 0.012, 0.011)),
+      chromeMat
+    );
+    clip.position.set(0.004, 0.056, 0);
+    wp.add(clip);
+
+    // Lưỡi gạt cao su áp sát mặt kính + sống kim loại sáng dễ nhận diện trên kính tối
+    const blade = new THREE.Mesh(
+      b.geo(new THREE.BoxGeometry(0.006, 0.088, 0.008)),
+      wiperBladeMat
+    );
+    blade.position.set(0.001, 0.062, 0.003);
+    wp.add(blade);
+
+    const spine = new THREE.Mesh(
+      b.geo(new THREE.BoxGeometry(0.004, 0.086, 0.004)),
+      wiperSpineMat
+    );
+    spine.position.set(0.005, 0.062, 0.003);
+    wp.add(spine);
+
+    windscreenGroup.add(wp);
     wipers.push(wp);
-    b.register('wiper', arm);
+    b.register('wiper', hub, arm, clip, blade, spine);
   });
-  pinAnchor('wiper', 0.23, 0.105, visibleSide * 0.065);
+  pinAnchor('wiper', 0.02, -0.022, visibleSide * 0.035, windscreenGroup);
 
   // ── 5. NẮP CA-PÔ CÓ BẢN LỀ MỞ (5. bonnet) & CỐP SAU CÓ BẢN LỀ MỞ (20. boot) ────────────────
   const bonnetPivot = new THREE.Group();
@@ -429,14 +493,14 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
 
   // ── 7. KÍNH SAU (18. rear window), ĂNG-TEN VÂY CÁ (19. aerial), BIỂN SỐ (21), HUY HIỆU (22) ─
   const rearWindow = new THREE.Mesh(
-    b.geo(new THREE.BoxGeometry(0.014, 0.175, 0.28)),
+    b.geo(new THREE.BoxGeometry(0.012, 0.172, 0.28)),
     glassMat
   );
-  rearWindow.position.set(-0.242, 0.132, 0);
-  rearWindow.rotation.z = -0.78;
+  rearWindow.position.set(-0.246, 0.148, 0);
+  rearWindow.rotation.z = -0.82;
   car.add(rearWindow);
   b.register('rearWindow', rearWindow);
-  pinAnchor('rearWindow', -0.25, 0.155, 0);
+  pinAnchor('rearWindow', -0.255, 0.165, 0);
 
   // Ăng-ten vây cá mập hiện đại (shark-fin aerial khớp ảnh Unit 2)
   const finShape = new THREE.Shape();
@@ -767,8 +831,8 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
         wg.rotation.z = -t * 3.0;
       });
 
-      // Cần gạt nước quét nhẹ nhàng
-      const wipe = Math.sin(t * 3.2) * 0.48;
+      // 2 Cần gạt nước quét nhịp tự nhiên trên mặt ngoài kính chắn gió (không va chạm/vượt mép kính)
+      const wipe = -0.35 + Math.sin(t * 2.8) * 0.58;
       wipers.forEach((wp) => {
         wp.rotation.x = wipe;
       });

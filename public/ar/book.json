@@ -226,7 +226,7 @@
           "collocation": "open the petrol cap, fuel flap",
           "exampleEn": "Don't forget to close the petrol cap after filling up.",
           "exampleVi": "Đừng quên đóng nắp bình xăng sau khi đổ xăng.",
-          "noteEn": "The cover over the fuel filler, on the rear side of the car (gas tank lid / gas cap in American English).",
+          "noteEn": "The cover over the fuel filler, on the rear side of the car (gas cap in American English).",
           "americanEnglish": "gas tank lid",
           "highlightPart": "petrolCap"
         }
@@ -383,7 +383,7 @@
           "collocation": "broken rear light, rear light cluster",
           "exampleEn": "One of your rear lights isn't working.",
           "exampleVi": "Một trong các đèn hậu của bạn không hoạt động.",
-          "noteEn": "The red lamp at the back of the car (tail light in American English). Lưu ý: trên sơ đồ góc sau vị trí đèn hậu in nhầm số 26, thứ tự chuẩn là 25.",
+          "noteEn": "The red lamp at the back of the car (tail light in American English).",
           "americanEnglish": "tail light",
           "highlightPart": "rearLight"
         },
@@ -453,7 +453,7 @@
       "term": "automatic",
       "speechText": "automatic",
       "ipa": "/ˌɔːtəˈmætɪk/",
-      "wordClass": "adjective/noun",
+      "wordClass": "adjective / noun",
       "meaningVi": "(xe) số tự động",
       "collocation": "automatic car, automatic gearbox, automatic transmission",
       "exampleEn": "Automatic cars are easier to drive in heavy traffic.",
