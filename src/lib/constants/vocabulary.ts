@@ -7,6 +7,7 @@ export type ARModelType =
   | 'carTypes'
   | 'carExteriorFront'
   | 'carExteriorRear'
+  | 'exteriorPartShowcase'
   | 'carInterior'
   | 'instrumentPanel'
   | 'drivetrain'
@@ -44,12 +45,16 @@ export interface VocabItem {
   highlightPart?: string;
 }
 
-/** Nội dung hiển thị khi quét một sơ đồ từ vựng (targetIndex khớp thứ tự trong targets.mind.gz) */
+/** Nội dung hiển thị khi quét một sơ đồ hoặc trang sổ tay (targetIndex khớp thứ tự trong targets.mind.gz) */
 export interface PageContent {
   targetIndex: number;
   figureId: string;
   figureSrc: string;
   aspect: number;
+  /** Phân loại mục tiêu AR: sơ đồ tổng thể hay trang sổ tay 2 từ vựng */
+  pageKind?: 'diagram' | 'handbookPage';
+  /** Tên file ảnh gốc của trang sổ tay (ví dụ: IMG_3735.JPG) */
+  sourceImage?: string;
   unit: string;
   titleVi: string;
   modelType: ARModelType;

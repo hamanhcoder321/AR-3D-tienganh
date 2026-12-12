@@ -5,6 +5,8 @@
 
 export const AR_PATHS = {
   BOOK_DATA: '/ar/book.json',
+  UNIT2_SKILLS: '/ar/unit2-skills.json',
+  AUDIO_DIR: '/ar/audio/',
   CONTENT_MANIFEST: '/ar/content-manifest.json',
   TARGETS_MIND: '/ar/targets/targets.mind',
   DRACO_DECODER: '/ar/decoders/draco/',

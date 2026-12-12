@@ -1,8 +1,18 @@
 {
-  "_doc": "Danh sách 2 sơ đồ ngoại thất ô tô của Unit 2: The Exterior. Thứ tự mảng khớp 100% với targetIndex trong public/ar/targets/targets.mind.gz.",
+  "_doc": "Target 0–1: 2 sơ đồ ngoại thất gốc Unit 2. Target 2–11: 10 trang sổ tay độc lập IMG_3735.jpg – IMG_3744.jpg (dùng vùng cắt crops loại bỏ tiêu đề cờ caro & Your Turn lặp lại).",
   "include": [
     "unit2_exterior_front",
-    "unit2_exterior_rear"
+    "unit2_exterior_rear",
+    "IMG_3735",
+    "IMG_3736",
+    "IMG_3737",
+    "IMG_3738",
+    "IMG_3739",
+    "IMG_3740",
+    "IMG_3741",
+    "IMG_3742",
+    "IMG_3743",
+    "IMG_3744"
   ],
   "targets": [
     {
@@ -16,7 +26,128 @@
       "figureId": "unit2_exterior_rear",
       "file": "public/ar/figures/unit2_exterior_rear.jpg",
       "label": "Unit 2 — Ngoại thất góc sau (16–27)"
+    },
+    {
+      "targetIndex": 2,
+      "figureId": "IMG_3735",
+      "file": "public/ar/figures/IMG_3735.jpg",
+      "label": "Sổ tay IMG_3735 — roof & sunroof"
+    },
+    {
+      "targetIndex": 3,
+      "figureId": "IMG_3736",
+      "file": "public/ar/figures/IMG_3736.jpg",
+      "label": "Sổ tay IMG_3736 — windscreen & windscreen wiper"
+    },
+    {
+      "targetIndex": 4,
+      "figureId": "IMG_3737",
+      "file": "public/ar/figures/IMG_3737.jpg",
+      "label": "Sổ tay IMG_3737 — bonnet & logo"
+    },
+    {
+      "targetIndex": 5,
+      "figureId": "IMG_3738",
+      "file": "public/ar/figures/IMG_3738.jpg",
+      "label": "Sổ tay IMG_3738 — headlight & front bumper"
+    },
+    {
+      "targetIndex": 6,
+      "figureId": "IMG_3739",
+      "file": "public/ar/figures/IMG_3739.jpg",
+      "label": "Sổ tay IMG_3739 — indicator & wing"
+    },
+    {
+      "targetIndex": 7,
+      "figureId": "IMG_3740",
+      "file": "public/ar/figures/IMG_3740.jpg",
+      "label": "Sổ tay IMG_3740 — wheel arch & sill"
+    },
+    {
+      "targetIndex": 8,
+      "figureId": "IMG_3741",
+      "file": "public/ar/figures/IMG_3741.jpg",
+      "label": "Sổ tay IMG_3741 — tyre & wheel trim"
+    },
+    {
+      "targetIndex": 9,
+      "figureId": "IMG_3742",
+      "file": "public/ar/figures/IMG_3742.jpg",
+      "label": "Sổ tay IMG_3742 — petrol cap or flap & wing mirror"
+    },
+    {
+      "targetIndex": 10,
+      "figureId": "IMG_3743",
+      "file": "public/ar/figures/IMG_3743.jpg",
+      "label": "Sổ tay IMG_3743 — side window & rear window"
+    },
+    {
+      "targetIndex": 11,
+      "figureId": "IMG_3744",
+      "file": "public/ar/figures/IMG_3744.jpg",
+      "label": "Sổ tay IMG_3744 — aerial & boot"
     }
   ],
-  "crops": {}
+  "crops": {
+    "IMG_3735": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3736": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3737": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3738": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3739": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3740": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3741": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3742": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3743": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ],
+    "IMG_3744": [
+      0.02,
+      0.075,
+      0.96,
+      0.635
+    ]
+  }
 }

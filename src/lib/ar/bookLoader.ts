@@ -36,6 +36,8 @@ interface RawBookJson {
     figureId: string;
     figure: string;
     aspect: number;
+    pageKind?: 'diagram' | 'handbookPage';
+    sourceImage?: string;
     unit: string;
     titleVi?: string;
     modelType?: ARModelType;
@@ -96,6 +98,8 @@ export async function loadBookData(): Promise<BookData> {
       figureId: p.figureId,
       figureSrc: p.figure,
       aspect: p.aspect,
+      pageKind: p.pageKind,
+      sourceImage: p.sourceImage,
       unit: p.unit,
       titleVi: p.titleVi ?? p.unit,
       modelType: p.modelType ?? defaultModelType,
@@ -113,6 +117,8 @@ export async function loadBookData(): Promise<BookData> {
   const handbookEntries: HandbookEntry[] = [];
 
   for (const page of pages) {
+    // Chỉ lấy 2 sơ đồ chuẩn (#1–#27) vào danh sách Sổ tay để tránh trùng lặp với 17 trang sổ tay AR
+    if (page.pageKind === 'handbookPage') continue;
     const isRear = page.modelType === 'carExteriorRear' || page.figureId.includes('rear');
     const groupId = isRear ? 'rear' : 'front';
     const groupLabel = isRear ? 'Góc sau & hông xe (16–27)' : 'Góc trước & thân xe (1–15)';
@@ -132,7 +138,7 @@ export async function loadBookData(): Promise<BookData> {
   }
 
   for (const item of extendedVocabulary) {
-    const useRear = item.highlightPart === 'boot';
+    const useRear = item.highlightPart === 'boot' || item.highlightPart === 'spareTyre';
     handbookEntries.push({
       ...item,
       groupId: 'extended',

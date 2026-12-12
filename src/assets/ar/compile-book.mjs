@@ -39,13 +39,26 @@ function computeTargetDimensions(width, height) {
   return { targetW, targetH };
 }
 
-function prepareImagesForTarget(img) {
-  const { targetW, targetH } = computeTargetDimensions(img.width, img.height);
+function prepareImagesForTarget(img, crop = null) {
+  let sx = 0;
+  let sy = 0;
+  let sw = img.width;
+  let sh = img.height;
+
+  if (Array.isArray(crop) && crop.length === 4) {
+    const [cx, cy, cw, ch] = crop;
+    sx = Math.max(0, Math.round(cx * img.width));
+    sy = Math.max(0, Math.round(cy * img.height));
+    sw = Math.max(16, Math.min(img.width - sx, Math.round(cw * img.width)));
+    sh = Math.max(16, Math.min(img.height - sy, Math.round(ch * img.height)));
+  }
+
+  const { targetW, targetH } = computeTargetDimensions(sw, sh);
   const canvas = createCanvas(targetW, targetH);
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, targetW, targetH);
+  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
 
   const rgba = ctx.getImageData(0, 0, targetW, targetH).data;
   const n = targetW * targetH;
@@ -100,8 +113,8 @@ function prepareImagesForTarget(img) {
   };
 }
 
-async function compileSingleTarget(img) {
-  const { matchImage, trackImage } = prepareImagesForTarget(img);
+async function compileSingleTarget(img, crop = null) {
+  const { matchImage, trackImage } = prepareImagesForTarget(img, crop);
   const imageList = buildImageList(matchImage);
   const matchingData = [];
 
@@ -140,11 +153,12 @@ async function compileSingleTarget(img) {
 if (process.argv[2] === '--worker') {
   await tf.setBackend('cpu');
   await tf.ready();
-  const [, , , chunkFile, ...imagePaths] = process.argv;
+  const [, , , chunkFile, jobsFile] = process.argv;
+  const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
   const dataList = [];
-  for (const imgPath of imagePaths) {
-    const img = await loadImage(imgPath);
-    dataList.push(await compileSingleTarget(img));
+  for (const job of jobs) {
+    const img = await loadImage(job.filePath);
+    dataList.push(await compileSingleTarget(img, job.crop ?? null));
   }
   fs.writeFileSync(chunkFile, Buffer.from(encode({ v: 2, dataList })));
   process.exit(0);
@@ -153,16 +167,22 @@ if (process.argv[2] === '--worker') {
 // ── Chế độ điều phối ──────────────────────────────────────────────────────────────────────────
 const fromFiguresOnly = process.argv.includes('--from-figures');
 const bookJsonPath = path.join(root, 'public', 'ar', 'book.json');
+const figuresJsonPath = path.join(root, 'src', 'assets', 'ar', 'figures.json');
 const pagesJsonPath = path.join(processedCache, 'pages.json');
 
-/** @type {Array<{ id: string; filePath: string }>} */
+const figuresConfig = fs.existsSync(figuresJsonPath)
+  ? JSON.parse(fs.readFileSync(figuresJsonPath, 'utf8'))
+  : { crops: {} };
+const cropMap = figuresConfig.crops ?? {};
+
+/** @type {Array<{ id: string; filePath: string; crop: number[] | null }>} */
 const entries = [];
 
 if (fromFiguresOnly || !fs.existsSync(pagesJsonPath)) {
   const book = JSON.parse(fs.readFileSync(bookJsonPath, 'utf8'));
   for (const p of book.pages) {
     const figPath = path.join(root, 'public', p.figure.replace(/^\//, ''));
-    entries.push({ id: p.figureId, filePath: figPath });
+    entries.push({ id: p.figureId, filePath: figPath, crop: cropMap[p.figureId] ?? null });
   }
 } else {
   const pageList = JSON.parse(fs.readFileSync(pagesJsonPath, 'utf8'));
@@ -178,7 +198,7 @@ if (fromFiguresOnly || !fs.existsSync(pagesJsonPath)) {
       const [cImg, fImg] = await Promise.all([loadImage(cachePath), loadImage(figPath)]);
       if (fImg.width > cImg.width) chosen = figPath;
     }
-    entries.push({ id, filePath: chosen });
+    entries.push({ id, filePath: chosen, crop: cropMap[id] ?? null });
   }
 }
 
@@ -195,7 +215,7 @@ fs.mkdirSync(chunkDir, { recursive: true });
 const size = Math.ceil(entries.length / workers);
 const chunks = [];
 for (let i = 0; i < entries.length; i += size) {
-  chunks.push(entries.slice(i, i + size).map((e) => e.filePath));
+  chunks.push(entries.slice(i, i + size));
 }
 console.log(`Biên dịch ${entries.length} mục tiêu AR bằng ${chunks.length} tiến trình song song...`);
 
@@ -203,10 +223,12 @@ const t0 = Date.now();
 let done = 0;
 await Promise.all(
   chunks.map(
-    (files, k) =>
+    (jobs, k) =>
       new Promise((resolve, reject) => {
         const file = path.join(chunkDir, `chunk-${String(k).padStart(2, '0')}.mind`);
-        const p = spawn(process.execPath, [process.argv[1], '--worker', file, ...files], {
+        const jobsFile = path.join(chunkDir, `jobs-${String(k).padStart(2, '0')}.json`);
+        fs.writeFileSync(jobsFile, JSON.stringify(jobs));
+        const p = spawn(process.execPath, [process.argv[1], '--worker', file, jobsFile], {
           stdio: ['ignore', 'ignore', 'pipe'],
         });
         let errLog = '';

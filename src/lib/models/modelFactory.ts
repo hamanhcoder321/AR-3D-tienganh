@@ -19,6 +19,7 @@ import {
   createGDICylinderModel,
   createV8EngineModel,
 } from '@/lib/models/engineModels';
+import { createExteriorPartShowcaseModel } from '@/lib/models/exteriorPartModels';
 import {
   createCarDimensionsModel,
   createCarExteriorModel,
@@ -41,6 +42,8 @@ export function createProceduralARModel(modelType: ARModelType): ARModelRig {
       return createCarExteriorModel('front');
     case 'carExteriorRear':
       return createCarExteriorModel('rear');
+    case 'exteriorPartShowcase':
+      return createExteriorPartShowcaseModel();
     case 'carInterior':
       return createCarInteriorModel();
     case 'instrumentPanel':

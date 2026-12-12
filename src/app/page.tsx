@@ -9,6 +9,7 @@ import {
   Download,
   Flashlight,
   FlashlightOff,
+  GraduationCap,
   Loader2,
   RefreshCw,
   Sparkles,
@@ -19,6 +20,7 @@ import {
 import AITutorPanel from '@/components/ar/AITutorPanel';
 import type { ARCameraControls } from '@/components/ar/ARImageScanner';
 import HandbookView from '@/components/common/HandbookView';
+import SkillsPracticeView from '@/components/common/SkillsPracticeView';
 import VocabularyCard from '@/components/common/VocabularyCard';
 import ChipButton from '@/components/ui/ChipButton';
 import IconButton from '@/components/ui/IconButton';
@@ -30,7 +32,9 @@ import {
   loadARContentManager,
   type ARContentManager,
 } from '@/lib/ar/contentManager';
+import { loadUnit2SkillsData } from '@/lib/ar/skillsLoader';
 import { AR_PATHS, AR_SCANNER_CONFIG } from '@/lib/constants/ar-config';
+import type { UnitSkillsData } from '@/lib/constants/skills';
 import type { BookData, PageContent, VocabItem } from '@/lib/constants/vocabulary';
 
 // MindAR + Three.js WebGL chỉ chạy phía trình duyệt → tắt SSR hoàn toàn
@@ -42,10 +46,11 @@ const ModelPreview3D = dynamic(() => import('@/components/ar/ModelPreview3D'), {
 });
 
 type Phase = 'idle' | 'loading' | 'scanning' | 'found';
-type MainTab = 'ar' | 'handbook' | 'ai';
+type MainTab = 'ar' | 'handbook' | 'skills' | 'ai';
 
 export default function HomePage() {
   const [bookData, setBookData] = useState<BookData | null>(null);
+  const [skillsData, setSkillsData] = useState<UnitSkillsData | null>(null);
   const [contentManager, setContentManager] = useState<ARContentManager | null>(null);
   const pages = bookData?.pages ?? null;
   const [tab, setTab] = useState<MainTab>('ar');
@@ -85,6 +90,11 @@ export default function HomePage() {
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : 'Không tải được dữ liệu Unit 2.')
       );
+    loadUnit2SkillsData()
+      .then(setSkillsData)
+      .catch(() => {
+        // Sẽ thử tải lại khi mở tab 4 Kỹ năng
+      });
   }, []);
 
   const running = phase !== 'idle';
@@ -194,9 +204,24 @@ export default function HomePage() {
 
   const grouped = useMemo(() => {
     const map = new Map<string, PageContent[]>();
-    (pages ?? []).forEach((p) => map.set(p.unit, [...(map.get(p.unit) ?? []), p]));
+    (pages ?? []).forEach((p) => {
+      const label =
+        p.pageKind === 'handbookPage'
+          ? 'Sổ tay Từ vựng Độc lập (10 trang · IMG_3735–IMG_3744)'
+          : 'Sơ đồ Ngoại thất Tổng thể (2 sơ đồ gốc)';
+      map.set(label, [...(map.get(label) ?? []), p]);
+    });
     return Array.from(map.entries());
   }, [pages]);
+
+  const diagramCount = useMemo(
+    () => (pages ?? []).filter((p) => p.pageKind !== 'handbookPage').length,
+    [pages]
+  );
+  const handbookPageCount = useMemo(
+    () => (pages ?? []).filter((p) => p.pageKind === 'handbookPage').length,
+    [pages]
+  );
 
   const pageLabel = page ? `Target #${page.targetIndex + 1}` : '';
 
@@ -239,7 +264,7 @@ export default function HomePage() {
                 )}
                 {phase === 'scanning' && (
                   <span className="text-cyan-300">
-                    Quét 1 trong {pages.length} sơ đồ ngoại thất Unit 2
+                    Quét {diagramCount} sơ đồ hoặc {handbookPageCount} trang sổ tay Unit 2
                   </span>
                 )}
                 {phase === 'found' && page && (
@@ -360,31 +385,50 @@ export default function HomePage() {
                     Ngoại thất Ô tô 3D AR — Unit 2: The Exterior
                   </h1>
                   <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    Quét camera vào <b>{pages ? `${pages.length} sơ đồ ngoại thất` : '2 sơ đồ ngoại thất'}</b>{' '}
-                    (góc trước 1–15 &amp; góc sau 16–27) — mô hình{' '}
+                    Quét camera vào <b>{diagramCount || 2} sơ đồ ngoại thất</b> hoặc{' '}
+                    <b>{handbookPageCount || 10} trang sổ tay độc lập</b> (IMG_3735–IMG_3744) — mô hình{' '}
                     <b className="text-cyan-300">3D AR chuyển động</b> sẽ nổi trực tiếp kèm{' '}
                     <b>{bookData ? `${bookData.handbookEntries.length} từ vựng trọng tâm` : '34 từ vựng trọng tâm'}</b>,
-                    phiên âm IPA, phân biệt BrE/AmE, Audio UK/US và Trợ lý AI.
+                    IPA, Collocations, ví dụ song ngữ, Audio và 4 Kỹ năng.
                   </p>
                 </div>
 
-                {/* 3 trụ cột sản phẩm */}
-                <div className="grid grid-cols-3 gap-2">
+                {/* 4 trụ cột học tập Unit 2 */}
+                <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
                     <Box className="mx-auto h-5 w-5 text-cyan-300" aria-hidden />
                     <p className="mt-1 text-xs font-semibold text-white">3D AR Động</p>
-                    <p className="text-[11px] text-slate-400">2 sơ đồ (27 bộ phận)</p>
+                    <p className="text-[11px] text-slate-400">
+                      {diagramCount || 2} sơ đồ &amp; {handbookPageCount || 10} trang sổ tay
+                    </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setTab('handbook')}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center transition-colors active:bg-slate-800"
+                  >
                     <Volume2 className="mx-auto h-5 w-5 text-amber-300" aria-hidden />
-                    <p className="mt-1 text-xs font-semibold text-white">Audio UK/US</p>
-                    <p className="text-[11px] text-slate-400">34 từ Unit 2 &amp; BrE/AmE</p>
-                  </div>
-                  <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
+                    <p className="mt-1 text-xs font-semibold text-white">Sổ tay 34 từ</p>
+                    <p className="text-[11px] text-slate-400">Audio UK/US &amp; BrE/AmE</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('skills')}
+                    className="rounded-2xl border border-emerald-500/25 bg-slate-900/70 p-2.5 text-center transition-colors active:bg-slate-800"
+                  >
+                    <GraduationCap className="mx-auto h-5 w-5 text-emerald-300" aria-hidden />
+                    <p className="mt-1 text-xs font-semibold text-white">4 Kỹ năng Unit 2</p>
+                    <p className="text-[11px] text-slate-400">Nghe Track 07–13 · Đọc · Nói · 8D</p>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTab('ai')}
+                    className="rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center transition-colors active:bg-slate-800"
+                  >
                     <Sparkles className="mx-auto h-5 w-5 text-violet-300" aria-hidden />
                     <p className="mt-1 text-xs font-semibold text-white">Trợ lý AI</p>
                     <p className="text-[11px] text-slate-400">Giải thích &amp; Quiz</p>
-                  </div>
+                  </button>
                 </div>
 
                 {insecure && (
@@ -431,7 +475,7 @@ export default function HomePage() {
                     className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-slate-700 bg-slate-900 text-sm font-semibold text-slate-100 active:bg-slate-800 disabled:opacity-50"
                   >
                     <Box className="h-4 w-4 text-cyan-300" aria-hidden />
-                    Xem 2 sơ đồ Unit 2 &amp; Ảnh mẫu test ngay
+                    Xem {diagramCount || 2} sơ đồ &amp; {handbookPageCount || 10} trang sổ tay test AR
                   </button>
                 </div>
 
@@ -470,6 +514,20 @@ export default function HomePage() {
               </div>
             )}
 
+            {tab === 'skills' && (
+              <div className="safe-top safe-x mx-auto max-w-2xl pb-8 pt-4">
+                <header className="mb-4">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-emerald-300">
+                    Unit 2 · The Exterior — 4 Skills Practice
+                  </p>
+                  <h1 className="mt-1 text-2xl font-bold text-white">
+                    Luyện 4 Kỹ năng: Nghe · Đọc · Nói · Viết
+                  </h1>
+                </header>
+                <SkillsPracticeView initialData={skillsData} onOpenAI={openAIModal} />
+              </div>
+            )}
+
             {tab === 'ai' && (
               <div className="mx-auto h-full max-w-2xl">
                 <AITutorPanel context={aiContext} />
@@ -482,12 +540,12 @@ export default function HomePage() {
             aria-label="Điều hướng chính"
             className="safe-bottom border-t border-slate-800 bg-slate-950/95 px-2 pt-1.5 backdrop-blur-md"
           >
-            <div className="mx-auto grid max-w-lg grid-cols-3 gap-1">
+            <div className="mx-auto grid max-w-lg grid-cols-4 gap-1">
               <button
                 type="button"
                 onClick={() => setTab('ar')}
                 aria-current={tab === 'ar' ? 'page' : undefined}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors ${
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors ${
                   tab === 'ar' ? 'bg-cyan-400/15 text-cyan-300' : 'text-slate-400 active:bg-slate-900'
                 }`}
               >
@@ -498,7 +556,7 @@ export default function HomePage() {
                 type="button"
                 onClick={() => setTab('handbook')}
                 aria-current={tab === 'handbook' ? 'page' : undefined}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors ${
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors ${
                   tab === 'handbook'
                     ? 'bg-cyan-400/15 text-cyan-300'
                     : 'text-slate-400 active:bg-slate-900'
@@ -509,9 +567,22 @@ export default function HomePage() {
               </button>
               <button
                 type="button"
+                onClick={() => setTab('skills')}
+                aria-current={tab === 'skills' ? 'page' : undefined}
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors ${
+                  tab === 'skills'
+                    ? 'bg-emerald-400/15 text-emerald-300'
+                    : 'text-slate-400 active:bg-slate-900'
+                }`}
+              >
+                <GraduationCap className="h-5 w-5" aria-hidden />
+                <span>4 Kỹ năng</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setTab('ai')}
                 aria-current={tab === 'ai' ? 'page' : undefined}
-                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors ${
+                className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-semibold transition-colors ${
                   tab === 'ai'
                     ? 'bg-violet-500/20 text-violet-300'
                     : 'text-slate-400 active:bg-slate-900'
@@ -536,7 +607,7 @@ export default function HomePage() {
           <h1 id="gallery-dialog-title" className="text-base font-bold text-white">
             {selectedDemoPage
               ? selectedDemoPage.titleVi
-              : `Sơ đồ ngoại thất Unit 2 quét AR (${pages?.length ?? 0})`}
+              : `Sơ đồ & Trang sổ tay quét AR (${pages?.length ?? 0} mục tiêu)`}
           </h1>
           <IconButton
             onClick={() => {
@@ -613,10 +684,11 @@ export default function HomePage() {
           ) : (
             <div className="space-y-4">
               <p className="text-xs leading-relaxed text-slate-300">
-                Unit 2: The Exterior gồm{' '}
-                <b className="text-cyan-300">2 sơ đồ ngoại thất chuẩn hóa</b> (góc trước 1–15 và
-                góc sau 16–27) gắn trực tiếp với mô hình <b>ô tô 3D tương tác</b>. Bấm vào sơ đồ
-                bên dưới để xem thử 3D hoặc tải ảnh mẫu quét AR ngay.
+                Unit 2: The Exterior hỗ trợ quét{' '}
+                <b className="text-cyan-300">
+                  {diagramCount || 2} sơ đồ tổng thể (target 0–1) + {handbookPageCount || 10} trang sổ tay độc lập (target 2–11)
+                </b>{' '}
+                (IMG_3735–IMG_3744, mỗi trang 2 từ kèm cụm 3D cận cảnh riêng). Bấm vào bất kỳ trang nào để xem thử 3D hoặc tải ảnh test AR ngay.
               </p>
 
               {grouped.map(([unit, list]) => (

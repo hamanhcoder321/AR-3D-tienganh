@@ -1,0 +1,929 @@
+{
+  "version": 1,
+  "unit": "Unit 2: The Exterior",
+  "titleVi": "Luyện tập 4 Kỹ năng — Ngoại thất Ô tô",
+  "audioBasePath": "/ar/audio/",
+  "listening": {
+    "partDescriptions": {
+      "titleVi": "Bài 1: Nghe mô tả & nhận diện 5 bộ phận ngoại thất (Track 07–11)",
+      "instructionEn": "Listen to the descriptions of different car parts (Tracks 07–11). Match each recording with the right car part and picture code (A–E).",
+      "options": [
+        {
+          "code": "A",
+          "labelEn": "Wing mirror (side mirror)",
+          "labelVi": "Gương chiếu hậu bên hông xe"
+        },
+        {
+          "code": "B",
+          "labelEn": "Brake light (rear light)",
+          "labelVi": "Đèn phanh (đèn hậu)"
+        },
+        {
+          "code": "C",
+          "labelEn": "Exhaust pipes (tailpipes)",
+          "labelVi": "Ống xả (ống pô)"
+        },
+        {
+          "code": "D",
+          "labelEn": "Fuel cap (petrol cap)",
+          "labelVi": "Nắp bình xăng"
+        },
+        {
+          "code": "E",
+          "labelEn": "Number plate (US: license plate)",
+          "labelVi": "Biển số xe"
+        }
+      ],
+      "items": [
+        {
+          "speaker": 1,
+          "pictureCode": "E",
+          "partNameEn": "Number plate (US: license plate)",
+          "partNameVi": "Biển số xe",
+          "keyClueEn": "...the registration of your car",
+          "track": {
+            "id": "track07",
+            "label": "Track 07 · Speaker 1",
+            "audioUrl": "/ar/audio/track07.mp3",
+            "fallbackSpeechText": "This plate shows the registration of your car at the front and the back.",
+            "transcriptEn": "Key phrase to listen for: \"...the registration of your car\" → Number plate (US: license plate).",
+            "transcriptVi": "Từ khóa cần nghe: \"...biển đăng ký xe của bạn\" → Biển số xe (Hình E)."
+          }
+        },
+        {
+          "speaker": 2,
+          "pictureCode": "B",
+          "partNameEn": "Brake light (rear light)",
+          "partNameVi": "Đèn phanh (đèn hậu)",
+          "keyClueEn": "...warns the motorist behind you when you are slowing down or stopping",
+          "track": {
+            "id": "track08",
+            "label": "Track 08 · Speaker 2",
+            "audioUrl": "/ar/audio/track08.mp3",
+            "fallbackSpeechText": "This light at the rear warns the motorist behind you when you are slowing down or stopping.",
+            "transcriptEn": "Key phrase to listen for: \"...warns the motorist behind you when you are slowing down or stopping\" → Brake light / Rear light.",
+            "transcriptVi": "Từ khóa cần nghe: \"...cảnh báo người lái xe phía sau khi bạn giảm tốc hoặc dừng lại\" → Đèn phanh / đèn hậu (Hình B)."
+          }
+        },
+        {
+          "speaker": 3,
+          "pictureCode": "D",
+          "partNameEn": "Fuel cap (petrol cap)",
+          "partNameVi": "Nắp bình xăng",
+          "keyClueEn": "...you can fill the tank",
+          "track": {
+            "id": "track09",
+            "label": "Track 09 · Speaker 3",
+            "audioUrl": "/ar/audio/track09.mp3",
+            "fallbackSpeechText": "You open this cap on the side of the car so that you can fill the tank.",
+            "transcriptEn": "Key phrase to listen for: \"...you can fill the tank\" → Fuel cap / Petrol cap.",
+            "transcriptVi": "Từ khóa cần nghe: \"...bạn có thể đổ đầy bình nhiên liệu\" → Nắp bình xăng (Hình D)."
+          }
+        },
+        {
+          "speaker": 4,
+          "pictureCode": "A",
+          "partNameEn": "Wing mirror (side mirror)",
+          "partNameVi": "Gương chiếu hậu bên hông xe",
+          "keyClueEn": "...so you can see the traffic behind you",
+          "track": {
+            "id": "track10",
+            "label": "Track 10 · Speaker 4",
+            "audioUrl": "/ar/audio/track10.mp3",
+            "fallbackSpeechText": "You adjust this mirror on the side of the car so you can see the traffic behind you.",
+            "transcriptEn": "Key phrase to listen for: \"...so you can see the traffic behind you\" → Wing mirror / Side mirror.",
+            "transcriptVi": "Từ khóa cần nghe: \"...để bạn quan sát giao thông phía sau\" → Gương chiếu hậu bên hông xe (Hình A)."
+          }
+        },
+        {
+          "speaker": 5,
+          "pictureCode": "C",
+          "partNameEn": "Exhaust pipes (tailpipes)",
+          "partNameVi": "Ống xả (ống pô)",
+          "keyClueEn": "...the exhaust gas from the engine goes out of this",
+          "track": {
+            "id": "track11",
+            "label": "Track 11 · Speaker 5",
+            "audioUrl": "/ar/audio/track11.mp3",
+            "fallbackSpeechText": "The exhaust gas from the engine goes out of this pipe at the back of the car.",
+            "transcriptEn": "Key phrase to listen for: \"...the exhaust gas from the engine goes out of this\" → Exhaust pipes (tailpipes).",
+            "transcriptVi": "Từ khóa cần nghe: \"...khí thải từ động cơ thoát ra qua bộ phận này\" → Ống xả / ống pô (Hình C)."
+          }
+        }
+      ]
+    },
+    "tyreProcedure": {
+      "titleVi": "Bài 2: Sắp xếp quy trình thay lốp 10 bước (Track 12)",
+      "instructionEn": "Put these 10 steps for changing a tyre (a–j) in the right order, then listen to Track 12 to check your answers.",
+      "starterHintEn": "Start like this: The first step is to put the vehicle into gear or park (e). Then you ...",
+      "track": {
+        "id": "track12",
+        "label": "Track 12 · Changing a Tyre",
+        "audioUrl": "/ar/audio/track12.mp3",
+        "fallbackSpeechText": "First, put the vehicle into gear or park. Take the spare tyre out of the boot and make sure it is in good condition. Find two rocks or large pieces of wood and put them in front of and behind the opposite wheel. Loosen the wheel nuts slightly. Use a jack to raise the vehicle. Loosen the wheel nuts more and remove them. Remove the tyre and put it under the vehicle, next to the jack. Fit the spare tyre and tighten the wheel nuts. Remove the old tyre from under the vehicle and lower the vehicle. Check again to make sure the wheel nuts are tight.",
+        "transcriptEn": "Correct order: 1-e → 2-b → 3-h → 4-i → 5-f → 6-j → 7-d → 8-g → 9-a → 10-c.",
+        "transcriptVi": "Trình tự chuẩn: Cài số/P (e) → Lấy lốp dự phòng (b) → Chèn bánh đối diện (h) → Nới nhẹ ốc (i) → Nâng xe bằng kích (f) → Tháo hẳn ốc (j) → Tháo lốp cũ đặt dưới gầm (d) → Lắp lốp dự phòng & siết ốc (g) → Lấy lốp cũ ra & hạ xe (a) → Kiểm tra lại độ chặt của ốc (c)."
+      },
+      "steps": [
+        {
+          "id": "a",
+          "textEn": "Remove the old tyre from under the vehicle and lower the vehicle.",
+          "textVi": "Lấy lốp cũ từ dưới gầm xe ra và hạ xe xuống."
+        },
+        {
+          "id": "b",
+          "textEn": "Take the spare tyre out of the boot and make sure it is in good condition.",
+          "textVi": "Lấy lốp dự phòng ra khỏi cốp xe và kiểm tra chắc chắn rằng nó còn trong tình trạng tốt."
+        },
+        {
+          "id": "c",
+          "textEn": "Check again to make sure the wheel nuts are tight.",
+          "textVi": "Kiểm tra lại một lần nữa để đảm bảo các đai ốc bánh xe đã được siết chặt."
+        },
+        {
+          "id": "d",
+          "textEn": "Remove the tyre and put it under the vehicle, next to the jack.",
+          "textVi": "Tháo lốp ra và đặt nó dưới gầm xe, cạnh con kích."
+        },
+        {
+          "id": "e",
+          "textEn": "Put the vehicle into gear (manual transmission) or park (automatic).",
+          "textVi": "Cài số (xe số sàn) hoặc về chế độ đỗ P (xe số tự động)."
+        },
+        {
+          "id": "f",
+          "textEn": "Use a jack to raise the vehicle.",
+          "textVi": "Dùng kích để nâng xe lên."
+        },
+        {
+          "id": "g",
+          "textEn": "Fit the spare tyre and tighten the wheel nuts.",
+          "textVi": "Lắp lốp dự phòng vào và siết chặt các đai ốc bánh xe."
+        },
+        {
+          "id": "h",
+          "textEn": "Find two rocks or large pieces of wood and put them in front of and behind the opposite wheel.",
+          "textVi": "Tìm hai tảng đá hoặc hai khúc gỗ lớn và đặt chúng ở phía trước và phía sau bánh xe đối diện."
+        },
+        {
+          "id": "i",
+          "textEn": "Loosen the wheel nuts slightly.",
+          "textVi": "Nới lỏng nhẹ các đai ốc bánh xe."
+        },
+        {
+          "id": "j",
+          "textEn": "Loosen the wheel nuts more and remove them.",
+          "textVi": "Nới lỏng các đai ốc bánh xe thêm nữa rồi tháo chúng ra."
+        }
+      ],
+      "correctOrder": ["e", "b", "h", "i", "f", "j", "d", "g", "a", "c"]
+    },
+    "complaintDialogue": {
+      "titleVi": "Bài 3: Hoàn thiện hội thoại khiếu nại lô đèn pha A348 (Track 13)",
+      "instructionEn": "A manufacturer (Rover) phones a supplier (Halla Systems) to complain about some headlights. Put the manufacturer's lines (a–i) into the right place (1–9), then listen to Track 13 to check.",
+      "consignmentNumber": "A348",
+      "supplierName": "Alex Newman (Halla Systems)",
+      "manufacturerName": "Chris Fraser (Rover)",
+      "track": {
+        "id": "track13",
+        "label": "Track 13 · Headlights Complaint (A348)",
+        "audioUrl": "/ar/audio/track13.mp3",
+        "fallbackSpeechText": "Halla Systems. Alex Newman speaking. Hi Alex, it's Chris Fraser here from Rover. Ah, hi Chris. How's it going? Fine, thanks. Listen Alex, I'm calling about the headlights we received from you last week. Is there a problem with the headlights? I'm afraid there is. In our tests there's been a much higher failure rate than is allowed in the contract. Can you tell me what the failure rate is exactly? It's around 5 per cent, and as you know, it should be under 1 per cent. Could you just give me the consignment number, please? Sure. It's A348.",
+        "transcriptEn": "Correct dialogue sequence: 1-e, 2-b, 3-a, 4-c, 5-h, 6-d, 7-g, 8-i, 9-f.",
+        "transcriptVi": "Đáp án khớp hội thoại: 1-e, 2-b, 3-a, 4-c, 5-h, 6-d, 7-g, 8-i, 9-f (Lô đèn pha A348 bị tỷ lệ lỗi 5%, vượt mức hợp đồng < 1%)."
+      },
+      "options": [
+        {
+          "id": "a",
+          "textEn": "I'm afraid there is. In our tests there's been a much higher failure rate than is allowed in the contract.",
+          "textVi": "Tiếc là có. Trong các bài kiểm tra của chúng tôi, tỷ lệ lỗi cao hơn nhiều so với mức hợp đồng cho phép."
+        },
+        {
+          "id": "b",
+          "textEn": "Fine, thanks. Listen Alex, I'm calling about the headlights we received from you last week.",
+          "textVi": "Tốt, cảm ơn. Này Alex, tôi gọi về lô đèn pha mà chúng tôi nhận từ bên anh tuần trước."
+        },
+        {
+          "id": "c",
+          "textEn": "It's around 5 per cent. And as you know, it should be under 1 per cent.",
+          "textVi": "Khoảng 5%. Và như anh biết, nó phải dưới 1%."
+        },
+        {
+          "id": "d",
+          "textEn": "That's really good of you, Alex. I'll be in my office until about 4 p.m. After that you can reach me on my mobile.",
+          "textVi": "Anh thật tốt bụng, Alex. Tôi sẽ ở văn phòng đến khoảng 4 giờ chiều. Sau đó anh có thể liên lạc với tôi qua điện thoại di động."
+        },
+        {
+          "id": "e",
+          "textEn": "Hi, Alex. It's Chris Fraser here from Rover.",
+          "textVi": "Chào Alex. Chris Fraser của hãng Rover đây."
+        },
+        {
+          "id": "f",
+          "textEn": "Thanks, Alex. Speak to you later.",
+          "textVi": "Cảm ơn Alex. Nói chuyện với anh sau nhé."
+        },
+        {
+          "id": "g",
+          "textEn": "Yes. It's 0044 795 434 5381.",
+          "textVi": "Được. Số là 0044 795 434 5381."
+        },
+        {
+          "id": "h",
+          "textEn": "Sure. It's A348.",
+          "textVi": "Được chứ. Là A348."
+        },
+        {
+          "id": "i",
+          "textEn": "Yes, that's right.",
+          "textVi": "Vâng, đúng rồi."
+        }
+      ],
+      "turns": [
+        {
+          "lineNumber": 1,
+          "supplierEn": "Halla Systems. Alex Newman speaking.",
+          "supplierVi": "Công ty Halla Systems xin nghe. Alex Newman đang nghe máy.",
+          "correctOptionId": "e",
+          "prefilled": true
+        },
+        {
+          "lineNumber": 2,
+          "supplierEn": "Ah, hi Chris. How's it going?",
+          "supplierVi": "À, chào Chris. Dạo này thế nào?",
+          "correctOptionId": "b"
+        },
+        {
+          "lineNumber": 3,
+          "supplierEn": "Uh huh. Is there a problem with the headlights?",
+          "supplierVi": "Ừm. Đèn pha có vấn đề gì à?",
+          "correctOptionId": "a"
+        },
+        {
+          "lineNumber": 4,
+          "supplierEn": "Oh dear. I'm sorry to hear that. Can you tell me what the failure rate is exactly?",
+          "supplierVi": "Ôi trời. Rất tiếc khi nghe vậy. Anh có thể cho biết chính xác tỷ lệ lỗi là bao nhiêu không?",
+          "correctOptionId": "c"
+        },
+        {
+          "lineNumber": 5,
+          "supplierEn": "You're right, that's completely unacceptable. Could you just give me the consignment number, please?",
+          "supplierVi": "Anh nói đúng, mức đó hoàn toàn không thể chấp nhận. Anh vui lòng cho tôi số lô hàng được không?",
+          "correctOptionId": "h"
+        },
+        {
+          "lineNumber": 6,
+          "supplierEn": "Got you. OK Chris, this is what I'm going to do. I'll look into the problem straight away and will get back to you as soon as I can.",
+          "supplierVi": "Tôi ghi nhận rồi. Được rồi Chris, tôi sẽ xem xét vấn đề ngay lập tức và phản hồi lại anh sớm nhất có thể.",
+          "correctOptionId": "d"
+        },
+        {
+          "lineNumber": 7,
+          "supplierEn": "OK. I think I've got your mobile number, but can you give it to me again just in case?",
+          "supplierVi": "Được. Tôi nghĩ tôi có số di động của anh rồi, nhưng anh đọc lại giúp tôi một lần nữa để phòng hờ nhé?",
+          "correctOptionId": "g"
+        },
+        {
+          "lineNumber": 8,
+          "supplierEn": "Let me just read that back to you. 0044 795 434 5381 - is that right?",
+          "supplierVi": "Để tôi đọc lại cho anh nghe. 0044 795 434 5381, đúng không?",
+          "correctOptionId": "i"
+        },
+        {
+          "lineNumber": 9,
+          "supplierEn": "Great. OK Chris, like I said, I'll call you as soon as I know something. Bye now.",
+          "supplierVi": "Tuyệt. Được rồi Chris, như tôi đã nói, tôi sẽ gọi cho anh ngay khi có thông tin. Tạm biệt nhé.",
+          "correctOptionId": "f"
+        }
+      ],
+      "exactProblemEn": "The headlights from consignment A348 have a failure rate of about 5%, whereas the contract allows under 1%.",
+      "exactProblemVi": "Đèn pha thuộc lô hàng A348 có tỷ lệ hỏng khoảng 5%, trong khi hợp đồng chỉ cho phép dưới 1%.",
+      "possibleCausesEn": [
+        "The bulbs in consignment A348 came from a new supplier.",
+        "Poor quality control on the bulbs.",
+        "Faulty wiring or electrical connections.",
+        "A problem in the production batch, or damage during transport."
+      ],
+      "possibleCausesVi": "Bóng đèn của lô A348 đến từ một nhà cung cấp mới. Các nguyên nhân khác có thể là kiểm soát chất lượng kém, dây điện hoặc giắc nối bị lỗi, lỗi ở lô sản xuất hoặc hư hỏng trong lúc vận chuyển.",
+      "phraseMatches": [
+        {
+          "number": 1,
+          "promptEn": "How are you?",
+          "dialoguePhraseEn": "How's it going?",
+          "sourceRef": "Supplier, line 2",
+          "meaningVi": "Bạn khỏe không? / Dạo này thế nào?"
+        },
+        {
+          "number": 2,
+          "promptEn": "The reason I am calling ...",
+          "dialoguePhraseEn": "I'm calling about ...",
+          "sourceRef": "Manufacturer, b",
+          "meaningVi": "Lý do tôi gọi là... / Tôi gọi để nói về..."
+        },
+        {
+          "number": 3,
+          "promptEn": "Can I have it again ...?",
+          "dialoguePhraseEn": "Can you give it to me again just in case?",
+          "sourceRef": "Supplier, line 7",
+          "meaningVi": "Bạn có thể cho tôi số đó lần nữa được không?"
+        },
+        {
+          "number": 4,
+          "promptEn": "Can I just repeat that?",
+          "dialoguePhraseEn": "Let me just read that back to you.",
+          "sourceRef": "Supplier, line 8",
+          "meaningVi": "Để tôi đọc lại cho bạn nghe nhé."
+        },
+        {
+          "number": 5,
+          "promptEn": "You can contact me later on ...",
+          "dialoguePhraseEn": "You can reach me on my mobile.",
+          "sourceRef": "Manufacturer, d",
+          "meaningVi": "Bạn có thể liên lạc với tôi qua điện thoại di động."
+        },
+        {
+          "number": 6,
+          "promptEn": "I'll ring you when I have more information.",
+          "dialoguePhraseEn": "I'll call you as soon as I know something.",
+          "sourceRef": "Supplier, line 9",
+          "meaningVi": "Tôi sẽ gọi cho bạn ngay khi có thông tin."
+        },
+        {
+          "number": 7,
+          "promptEn": "We'll be in touch later.",
+          "dialoguePhraseEn": "Speak to you later.",
+          "sourceRef": "Manufacturer, f",
+          "meaningVi": "Lát nữa nói chuyện sau nhé."
+        }
+      ]
+    }
+  },
+  "reading": {
+    "builtToOrder": {
+      "titleEn": "BUILT TO ORDER",
+      "titleVi": "Bài đọc 1: Sản xuất ô tô theo đơn đặt hàng (9 bước)",
+      "instructionEn": "Read the text about car production, study the 9-step process diagram, review Passive Voice, and master key manufacturing vocabulary.",
+      "paragraphs": [
+        {
+          "en": "Almost every car is produced to the customer's specific requirements - a built-to-order car.",
+          "vi": "Hầu hết mọi chiếc xe đều được sản xuất theo yêu cầu cụ thể của khách hàng, gọi là xe sản xuất theo đơn đặt hàng."
+        },
+        {
+          "en": "As soon as a car is ordered and a delivery date agreed, weekly and daily production schedules are created and sent to outside suppliers and the company's own pre-assembly stations. This is to make sure that all the necessary components arrive on time.",
+          "vi": "Ngay khi một chiếc xe được đặt mua và ngày giao xe được thống nhất, kế hoạch sản xuất theo tuần và theo ngày sẽ được lập ra và gửi đến các nhà cung cấp bên ngoài cũng như các trạm tiền lắp ráp của chính công ty. Việc này nhằm đảm bảo tất cả các linh kiện cần thiết đều đến đúng thời hạn."
+        },
+        {
+          "en": "First of all, a small data carrier is attached to the floor pan in the body shop. This data carrier contains all the customer's specifications and communicates wirelessly with control units along the production line. In the body shop the floor pan, wheel arches, side panels, and roof are welded together by robots to make the frame of the car. The add-on parts - the doors, boot lid, and bonnet - are then mounted to make the body-in-white.",
+          "vi": "Trước tiên, một thiết bị lưu trữ dữ liệu nhỏ được gắn vào sàn xe (khung gầm sàn) tại xưởng thân vỏ. Thiết bị này chứa toàn bộ thông số kỹ thuật theo yêu cầu của khách hàng và giao tiếp không dây với các bộ điều khiển dọc theo dây chuyền sản xuất. Tại xưởng thân vỏ, sàn xe, vòm bánh xe, các tấm thân bên hông và nóc xe được robot hàn lại với nhau để tạo thành khung xe. Sau đó, các chi tiết lắp thêm như cửa, nắp cốp và nắp ca-pô được lắp vào để tạo thành thân xe thô (body-in-white)."
+        },
+        {
+          "en": "The finished body shell then goes into the paint shop where the data carrier determines the color. In final assembly, the interior and exterior parts (for example the front and rear bumpers, headlights, windshield, and other windows) are fitted. After quality control and a final check, the finished car can be released. It is now ready for delivery to its new owner.",
+          "vi": "Thân xe hoàn chỉnh sau đó được chuyển vào xưởng sơn, nơi thiết bị lưu trữ dữ liệu xác định màu sơn. Ở công đoạn lắp ráp cuối cùng, các bộ phận nội thất và ngoại thất (ví dụ như cản trước và cản sau, đèn pha, kính chắn gió và các cửa kính khác) được lắp vào. Sau khi kiểm tra chất lượng và kiểm tra lần cuối, chiếc xe hoàn thiện có thể được xuất xưởng. Lúc này xe đã sẵn sàng để giao cho chủ sở hữu mới."
+        }
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "en": "Car is ordered and delivery date agreed.",
+          "vi": "Xe được đặt hàng và ngày giao hàng được thống nhất."
+        },
+        {
+          "step": 2,
+          "en": "Weekly and daily production schedules are created and sent to suppliers and pre-assembly stations.",
+          "vi": "Lịch sản xuất hằng tuần và hằng ngày được lập và gửi đến các nhà cung cấp và các trạm tiền lắp ráp."
+        },
+        {
+          "step": 3,
+          "en": "Data carrier containing specifications is attached to floor pan in body shop.",
+          "vi": "Thẻ dữ liệu chứa thông số kỹ thuật được gắn vào sàn xe trong xưởng thân vỏ."
+        },
+        {
+          "step": 4,
+          "en": "Floor pan, wheel arches, side panels, and roof are welded together.",
+          "vi": "Sàn xe, hốc bánh xe, các tấm bên hông và mui xe được hàn lại với nhau."
+        },
+        {
+          "step": 5,
+          "en": "Add-on parts (doors, boot lid, bonnet) are mounted.",
+          "vi": "Các bộ phận gắn thêm (cửa, nắp cốp, nắp ca-pô) được lắp vào."
+        },
+        {
+          "step": 6,
+          "en": "Body shell goes into paint shop.",
+          "vi": "Thân vỏ xe được đưa vào xưởng sơn."
+        },
+        {
+          "step": 7,
+          "en": "Interior and exterior parts are fitted in final assembly.",
+          "vi": "Các bộ phận nội thất và ngoại thất được lắp trong công đoạn lắp ráp cuối cùng."
+        },
+        {
+          "step": 8,
+          "en": "Quality control and a final check are done.",
+          "vi": "Kiểm soát chất lượng và kiểm tra lần cuối được thực hiện."
+        },
+        {
+          "step": 9,
+          "en": "Finished car is released.",
+          "vi": "Chiếc xe hoàn thiện được xuất xưởng."
+        }
+      ],
+      "glossary": [
+        { "term": "built-to-order", "meaningVi": "sản xuất theo đơn đặt hàng" },
+        { "term": "specifications / requirements", "meaningVi": "thông số kỹ thuật / yêu cầu" },
+        { "term": "components", "meaningVi": "linh kiện" },
+        { "term": "pre-assembly station", "meaningVi": "trạm tiền lắp ráp" },
+        { "term": "data carrier", "meaningVi": "thiết bị lưu trữ dữ liệu" },
+        { "term": "floor pan", "meaningVi": "sàn xe (khung gầm sàn)" },
+        { "term": "body shop", "meaningVi": "xưởng thân vỏ" },
+        { "term": "weld", "meaningVi": "hàn" },
+        { "term": "add-on parts", "meaningVi": "các chi tiết lắp thêm" },
+        { "term": "boot lid", "meaningVi": "nắp cốp" },
+        { "term": "body-in-white", "meaningVi": "thân xe thô (chưa sơn, chưa lắp chi tiết)" },
+        { "term": "body shell", "meaningVi": "thân vỏ xe" },
+        { "term": "paint shop", "meaningVi": "xưởng sơn" },
+        { "term": "final assembly", "meaningVi": "lắp ráp cuối cùng" },
+        { "term": "quality control", "meaningVi": "kiểm soát chất lượng" }
+      ],
+      "passiveGrammar": {
+        "titleEn": "THE PASSIVE — Describing a Process",
+        "titleVi": "Thể bị động trong mô tả quy trình sản xuất",
+        "explanationEn": "We often use the passive voice to describe a process. It is formed using the verb 'to be' and the past participle (V3/V-ed). We use 'by' to say who or what does the action.",
+        "explanationVi": "Chúng ta thường dùng thể bị động để mô tả một quy trình. Thể bị động gồm động từ to be + quá khứ phân từ (V3/V-ed). Dùng 'by' khi muốn nêu tác nhân thực hiện hành động.",
+        "formulas": [
+          "Hiện tại đơn: S + am / is / are + V3 / V-ed (+ by ...)",
+          "Với động từ khuyết thiếu: S + can / must / should + be + V3 / V-ed"
+        ],
+        "examples": [
+          {
+            "en": "Almost every car is produced to the customer's specifications.",
+            "vi": "Hầu hết mọi chiếc xe đều được sản xuất theo đúng thông số kỹ thuật của khách hàng."
+          },
+          {
+            "en": "The floor pan ... and the roof are welded by robots.",
+            "vi": "Sàn xe (khung gầm đáy) ... và mui xe được hàn bởi rô-bốt."
+          },
+          {
+            "en": "The finished car can be released.",
+            "vi": "Chiếc xe đã hoàn thiện có thể được xuất xưởng."
+          }
+        ],
+        "exercises": [
+          {
+            "number": 1,
+            "promptBefore": "This model",
+            "verbCue": "produce",
+            "promptAfter": "in the new factory in Poland.",
+            "acceptedAnswers": ["is produced"],
+            "fullSentenceEn": "This model is produced in the new factory in Poland.",
+            "meaningVi": "Mẫu xe này được sản xuất tại nhà máy mới ở Ba Lan."
+          },
+          {
+            "number": 2,
+            "promptBefore": "German cars",
+            "verbCue": "sell",
+            "promptAfter": "all over the world.",
+            "acceptedAnswers": ["are sold"],
+            "fullSentenceEn": "German cars are sold all over the world.",
+            "meaningVi": "Xe Đức được bán trên khắp thế giới."
+          },
+          {
+            "number": 3,
+            "promptBefore": "The orders",
+            "verbCue": "can / place",
+            "promptAfter": "by fax or online.",
+            "acceptedAnswers": ["can be placed"],
+            "fullSentenceEn": "The orders can be placed by fax or online.",
+            "meaningVi": "Đơn đặt hàng có thể được đặt qua fax hoặc trực tuyến."
+          },
+          {
+            "number": 4,
+            "promptBefore": "The cars",
+            "verbCue": "assemble",
+            "promptAfter": "by robots.",
+            "acceptedAnswers": ["are assembled"],
+            "fullSentenceEn": "The cars are assembled by robots.",
+            "meaningVi": "Những chiếc xe được lắp ráp bởi rô-bốt."
+          },
+          {
+            "number": 5,
+            "promptBefore": "Spare parts",
+            "verbCue": "can / buy",
+            "promptAfter": "from your local dealer.",
+            "acceptedAnswers": ["can be bought"],
+            "fullSentenceEn": "Spare parts can be bought from your local dealer.",
+            "meaningVi": "Phụ tùng thay thế có thể được mua từ đại lý địa phương của bạn."
+          },
+          {
+            "number": 6,
+            "promptBefore": "The interiors",
+            "verbCue": "design",
+            "promptAfter": "by computer.",
+            "acceptedAnswers": ["are designed"],
+            "fullSentenceEn": "The interiors are designed by computer.",
+            "meaningVi": "Nội thất được thiết kế bằng máy tính."
+          },
+          {
+            "number": 7,
+            "promptBefore": "Tyres",
+            "verbCue": "should / replace",
+            "promptAfter": "before they wear down completely.",
+            "acceptedAnswers": ["should be replaced"],
+            "fullSentenceEn": "Tyres should be replaced before they wear down completely.",
+            "meaningVi": "Lốp xe nên được thay trước khi chúng mòn hoàn toàn."
+          }
+        ]
+      }
+    },
+    "smartCar": {
+      "titleEn": "The smart",
+      "titleVi": "Bài đọc 2: Xe đô thị smart fortwo",
+      "instructionEn": "Read the magazine article about the smart fortwo, study the highlighted vocabulary, and reflect on the Over to You discussion questions.",
+      "paragraphs": [
+        {
+          "en": "Over the last ten years people have got used to the sight of very small cars parked in tiny parking spaces. smart is one of the world's youngest car makes and yet the smart fortwo is such a distinctive car that it has already been included as an exhibit in the Museum of Modern Art in New York - one of only six cars to attain this distinction.",
+          "vi": "Trong mười năm qua, mọi người đã quen với hình ảnh những chiếc xe rất nhỏ đỗ trong các chỗ đỗ xe chật hẹp. smart là một trong những thương hiệu xe trẻ nhất thế giới, thế nhưng mẫu smart fortwo lại độc đáo đến mức đã được trưng bày như một hiện vật tại Bảo tàng Nghệ thuật Hiện đại ở New York - một trong sáu chiếc xe duy nhất đạt được vinh dự này."
+        },
+        {
+          "en": "In April 1994, the Micro Compact Car AG was founded in Switzerland as a joint venture between Mercedes-Benz and Swatch. Nicolas Hayek, the inventor of the Swatch watch, brought his idea for an ultra-short small car, and Mercedes-Benz contributed expertise and experience from more than a hundred years of building cars.",
+          "vi": "Tháng 4 năm 1994, công ty Micro Compact Car AG được thành lập tại Thụy Sĩ như một liên doanh giữa Mercedes-Benz và Swatch. Nicolas Hayek, người phát minh ra đồng hồ Swatch, mang đến ý tưởng về một chiếc xe nhỏ siêu ngắn, còn Mercedes-Benz đóng góp chuyên môn và kinh nghiệm từ hơn một trăm năm chế tạo ô tô."
+        },
+        {
+          "en": "Engineers devised a car which is not only extremely mobile and efficient, but also very economical. Its other key feature is safety, with its unique tridion cell.",
+          "vi": "Các kỹ sư đã thiết kế ra một chiếc xe không chỉ cực kỳ linh hoạt và hiệu quả mà còn rất tiết kiệm. Đặc điểm quan trọng khác của nó là sự an toàn, nhờ khoang tridion độc đáo."
+        },
+        {
+          "en": "After starting development in 1994, the smart fortwo celebrated its premiere at the Frankfurt Motor Show in 1997. Production in Hambach, France, started in July 1998, and in October sales took off in other European countries. In 1998, smart became a 100% subsidiary of what was then Daimler-Benz AG (today DaimlerChrysler AG).",
+          "vi": "Sau khi bắt đầu phát triển vào năm 1994, smart fortwo ra mắt lần đầu tại Triển lãm Ô tô Frankfurt năm 1997. Việc sản xuất tại Hambach, Pháp, bắt đầu vào tháng 7 năm 1998, và đến tháng 10 thì doanh số bắt đầu tăng mạnh ở các nước châu Âu khác. Năm 1998, smart trở thành công ty con sở hữu 100% của Daimler-Benz AG lúc bấy giờ (nay là DaimlerChrysler AG)."
+        },
+        {
+          "en": "There is no doubt that the smart fortwo is a leader in urban mobility. All smart vehicles embody the same brand values and have the same 'DNA': innovation, functionality, and joie de vivre. They appeal to people who are athletic, independent, and young at heart; people who love clever solutions and are open to new ideas. 36-month or 25,000-mile warranty.",
+          "vi": "Không còn nghi ngờ gì nữa, smart fortwo là chiếc xe dẫn đầu về di chuyển đô thị. Tất cả các xe smart đều thể hiện cùng những giá trị thương hiệu và có cùng \"DNA\": đổi mới, tính năng thực dụng và niềm vui sống (joie de vivre). Xe thu hút những người năng động, độc lập và trẻ trung trong tâm hồn; những người yêu thích các giải pháp thông minh và cởi mở với ý tưởng mới. Bảo hành 36 tháng hoặc 25.000 dặm."
+        }
+      ],
+      "glossary": [
+        { "term": "distinctive", "meaningVi": "độc đáo, đặc trưng" },
+        { "term": "exhibit", "meaningVi": "hiện vật trưng bày" },
+        { "term": "attain a distinction", "meaningVi": "đạt được vinh dự / danh hiệu" },
+        { "term": "joint venture", "meaningVi": "liên doanh" },
+        { "term": "expertise", "meaningVi": "chuyên môn" },
+        { "term": "subsidiary", "meaningVi": "công ty con" },
+        { "term": "urban mobility", "meaningVi": "di chuyển đô thị" },
+        { "term": "embody", "meaningVi": "thể hiện, hiện thân" },
+        { "term": "warranty", "meaningVi": "bảo hành" },
+        { "term": "joie de vivre", "meaningVi": "(tiếng Pháp) niềm vui sống" }
+      ],
+      "discussionQuestions": [
+        {
+          "en": "Do you own a smart, or would you ever buy one?",
+          "vi": "Bạn có sở hữu một chiếc smart không, hay bạn có muốn mua một chiếc không?"
+        },
+        {
+          "en": "What are the advantages and disadvantages of the smart?",
+          "vi": "Ưu điểm và nhược điểm của xe smart là gì?"
+        },
+        {
+          "en": "In which countries do you think small cars are most successful?",
+          "vi": "Bạn nghĩ những quốc gia nào xe cỡ nhỏ thành công nhất?"
+        },
+        {
+          "en": "Do you think small cars will become more popular in the future? Why, or why not?",
+          "vi": "Bạn có nghĩ xe cỡ nhỏ sẽ ngày càng phổ biến hơn trong tương lai không? Tại sao có hoặc tại sao không?"
+        }
+      ]
+    }
+  },
+  "speaking": {
+    "processDescription": {
+      "titleVi": "Bài 1: Mô tả quy trình sản xuất ô tô 9 bước",
+      "instructionEn": "Work with a partner and describe the 9-step car production process in your own words. Use the linking phrases in the Language Box.",
+      "languageBoxPhrases": [
+        "Firstly / The first step is / To begin with ...",
+        "Secondly ...",
+        "The next step / stage is ...",
+        "Then ...",
+        "After that ...",
+        "Following that ...",
+        "The last step / stage is ...",
+        "Finally ..."
+      ],
+      "stepsSummary": [
+        {
+          "step": 1,
+          "en": "Car is ordered and delivery date is agreed",
+          "vi": "Xe được đặt hàng và ngày giao được thống nhất"
+        },
+        {
+          "step": 2,
+          "en": "Production schedules are created and sent to suppliers and pre-assembly stations",
+          "vi": "Lịch sản xuất được lập và gửi tới nhà cung cấp và các trạm tiền lắp ráp"
+        },
+        {
+          "step": 3,
+          "en": "A data carrier containing specifications is attached to the floor pan in the body shop",
+          "vi": "Thiết bị lưu dữ liệu chứa thông số kỹ thuật được gắn vào sàn xe ở xưởng thân xe"
+        },
+        {
+          "step": 4,
+          "en": "Floor pan, wheel arches, side panels and roof are welded together",
+          "vi": "Sàn xe, hốc bánh, thành xe và mui xe được hàn lại với nhau"
+        },
+        {
+          "step": 5,
+          "en": "Add-on parts are mounted",
+          "vi": "Các bộ phận gắn thêm (cửa, nắp cốp, nắp ca-pô) được lắp vào"
+        },
+        {
+          "step": 6,
+          "en": "Body shell goes into the paint shop",
+          "vi": "Thân xe được đưa vào xưởng sơn"
+        },
+        {
+          "step": 7,
+          "en": "Interior and exterior parts are fitted in final assembly",
+          "vi": "Các bộ phận nội/ngoại thất được lắp ở khâu lắp ráp cuối"
+        },
+        {
+          "step": 8,
+          "en": "Quality control and a final check are done",
+          "vi": "Kiểm soát chất lượng và kiểm tra cuối được thực hiện"
+        },
+        {
+          "step": 9,
+          "en": "Car is released",
+          "vi": "Xe được xuất xưởng"
+        }
+      ],
+      "modelAnswer": [
+        {
+          "en": "To begin with, the car is ordered and a delivery date is agreed.",
+          "vi": "Đầu tiên, xe được đặt hàng và ngày giao được thống nhất."
+        },
+        {
+          "en": "After that, production schedules are created and sent to the suppliers and the company's own pre-assembly stations.",
+          "vi": "Sau đó, lịch sản xuất được lập và gửi tới các nhà cung cấp và các trạm tiền lắp ráp của công ty."
+        },
+        {
+          "en": "The next step is the body shop. A data carrier containing the customer's specifications is attached to the floor pan.",
+          "vi": "Bước tiếp theo là xưởng thân xe. Thiết bị lưu dữ liệu chứa thông số của khách được gắn vào sàn xe."
+        },
+        {
+          "en": "Then the floor pan, the wheel arches, the side panels and the roof are welded together by robots.",
+          "vi": "Sau đó, sàn xe, hốc bánh, thành xe và mui xe được hàn lại với nhau bởi rô-bốt."
+        },
+        {
+          "en": "Following that, the add-on parts, such as the doors, the boot lid and the bonnet, are mounted.",
+          "vi": "Tiếp theo, các bộ phận gắn thêm như cửa, nắp cốp và nắp ca-pô được lắp vào."
+        },
+        {
+          "en": "The body shell then goes into the paint shop, where the colour is determined by the data carrier.",
+          "vi": "Thân xe sau đó được đưa vào xưởng sơn, nơi màu sắc được xác định bởi thiết bị lưu dữ liệu."
+        },
+        {
+          "en": "The next stage is final assembly. The interior and exterior parts, for example the bumpers, headlights and windscreen, are fitted.",
+          "vi": "Giai đoạn kế tiếp là lắp ráp cuối. Các bộ phận nội và ngoại thất, ví dụ cản trước/sau, đèn pha và kính chắn gió, được lắp vào."
+        },
+        {
+          "en": "The last step is quality control and a final check. Finally, the finished car can be released and delivered to its new owner.",
+          "vi": "Bước cuối cùng là kiểm soát chất lượng và kiểm tra cuối. Cuối cùng, chiếc xe hoàn thiện có thể được xuất xưởng và giao cho chủ nhân mới."
+        }
+      ],
+      "pairWork": [
+        {
+          "round": 1,
+          "studentAEn": "Firstly, the car is ordered and a delivery date is agreed.",
+          "studentAVi": "Đầu tiên, xe được đặt hàng và ngày giao được thống nhất.",
+          "studentBEn": "Secondly, production schedules are created and sent to suppliers.",
+          "studentBVi": "Thứ hai, lịch sản xuất được lập và gửi tới nhà cung cấp."
+        },
+        {
+          "round": 2,
+          "studentAEn": "The next step is the body shop. A data carrier is attached to the floor pan.",
+          "studentAVi": "Bước tiếp theo là xưởng thân xe. Thiết bị dữ liệu được gắn vào sàn xe.",
+          "studentBEn": "Then the floor pan, wheel arches, side panels and roof are welded together.",
+          "studentBVi": "Sau đó, sàn xe, hốc bánh, thành xe và mui xe được hàn lại."
+        },
+        {
+          "round": 3,
+          "studentAEn": "After that, the doors, boot lid and bonnet are mounted.",
+          "studentAVi": "Sau đó, cửa, nắp cốp và nắp ca-pô được lắp.",
+          "studentBEn": "Following that, the body shell goes into the paint shop.",
+          "studentBVi": "Tiếp đó, thân xe vào xưởng sơn."
+        },
+        {
+          "round": 4,
+          "studentAEn": "The next stage is final assembly. The interior and exterior parts are fitted.",
+          "studentAVi": "Giai đoạn tiếp theo là lắp ráp cuối. Nội và ngoại thất được lắp.",
+          "studentBEn": "The last step is quality control and a final check. Finally, the car is released.",
+          "studentBVi": "Bước cuối là kiểm soát chất lượng và kiểm tra cuối. Cuối cùng, xe được xuất xưởng."
+        }
+      ]
+    },
+    "workplaceDiscussion": {
+      "titleVi": "Bài 2: Phỏng vấn & Thảo luận xử lý sự cố với nhà cung cấp",
+      "instructionEn": "Discuss these workplace questions with a partner. Practice answering aloud, then compare with the suggested model responses.",
+      "questions": [
+        {
+          "number": 1,
+          "questionEn": "What problems do you have to deal with in your job?",
+          "questionVi": "Bạn phải xử lý những vấn đề gì trong công việc?",
+          "sampleAnswerEn": "I work in a car repair workshop, so I deal with different problems every day. For example, customers sometimes bring their cars in with engine noises or warning lights, and we have to find the cause. Sometimes spare parts are not available, or a delivery arrives late.",
+          "sampleAnswerVi": "Tôi làm ở xưởng sửa chữa ô tô nên mỗi ngày đều gặp các vấn đề khác nhau. Ví dụ, khách hàng thỉnh thoảng mang xe đến vì động cơ kêu hoặc đèn cảnh báo sáng, và chúng tôi phải tìm ra nguyên nhân. Đôi khi phụ tùng không có sẵn, hoặc hàng giao trễ."
+        },
+        {
+          "number": 2,
+          "questionEn": "How do you solve them?",
+          "questionVi": "Bạn giải quyết chúng như thế nào?",
+          "sampleAnswerEn": "First, I check the problem carefully and try to find the cause. After that, I ask my colleagues or look in the manual if I'm not sure. If a part is missing, I contact the supplier or order it from another dealer.",
+          "sampleAnswerVi": "Trước tiên, tôi kiểm tra kỹ vấn đề và cố tìm nguyên nhân. Sau đó, nếu không chắc, tôi hỏi đồng nghiệp hoặc tra sách hướng dẫn. Nếu thiếu phụ tùng, tôi liên hệ nhà cung cấp hoặc đặt từ đại lý khác."
+        },
+        {
+          "number": 3,
+          "questionEn": "What was the last problem you had to solve at work?",
+          "questionVi": "Vấn đề gần nhất bạn phải giải quyết ở nơi làm việc là gì?",
+          "sampleAnswerEn": "Last week, a customer's car wouldn't start. I checked the battery first, but it was fine. Then I found that the starter motor was faulty, so I replaced it and tested the car again.",
+          "sampleAnswerVi": "Tuần trước, xe của một khách không khởi động được. Tôi kiểm tra ắc quy trước nhưng nó vẫn tốt. Sau đó tôi phát hiện củ đề bị hỏng, nên tôi thay nó và chạy thử lại xe."
+        },
+        {
+          "number": 4,
+          "questionEn": "Do you ever have problems with suppliers?",
+          "questionVi": "Bạn có bao giờ gặp vấn đề với nhà cung cấp không?",
+          "sampleAnswerEn": "Yes, sometimes. The most common problems are late deliveries and faulty parts. Last month, we received brake pads with a higher failure rate than allowed, so I called the supplier, gave them the consignment number, and they sent a replacement.",
+          "sampleAnswerVi": "Có, thỉnh thoảng. Các vấn đề thường gặp nhất là giao hàng trễ và phụ tùng bị lỗi. Tháng trước, chúng tôi nhận má phanh có tỷ lệ lỗi cao hơn mức cho phép, nên tôi gọi cho nhà cung cấp, đưa số lô hàng, và họ đã gửi hàng thay thế."
+        }
+      ]
+    }
+  },
+  "writing": {
+    "processWriting": {
+      "titleVi": "Bài 1: Viết mô tả quy trình bảo dưỡng & vận hành (5 chủ đề)",
+      "instructionEn": "Choose one of the 5 automotive procedures below and write a clear step-by-step description using sequence phrases and useful technical vocabulary.",
+      "connectors": [
+        "Firstly,",
+        "The first step is to",
+        "To begin with,",
+        "Secondly,",
+        "The next step is to",
+        "Then",
+        "After that,",
+        "Following that,",
+        "Finally,"
+      ],
+      "usefulVocabulary": [
+        { "term": "nozzle", "meaningVi": "vòi bơm" },
+        { "term": "fuel cap", "meaningVi": "nắp bình xăng" },
+        { "term": "dipstick", "meaningVi": "que thăm dầu" },
+        { "term": "pressure gauge", "meaningVi": "đồng hồ đo áp suất" },
+        { "term": "valve cap", "meaningVi": "nắp van" },
+        { "term": "bulb", "meaningVi": "bóng đèn" },
+        { "term": "backrest", "meaningVi": "lưng ghế" },
+        { "term": "memory button", "meaningVi": "nút nhớ" }
+      ],
+      "tasks": [
+        {
+          "id": "fill-petrol",
+          "titleEn": "Filling the tank with petrol",
+          "titleVi": "Đổ xăng vào bình nhiên liệu",
+          "promptHintVi": "Gợi ý các bước: đỗ xe cạnh trụ bơm & tắt máy → mở nắp bình xăng → lấy vòi bơm đưa vào bình → bóp cò đổ xăng → gác vòi bơm → đóng nắp bình → thanh toán.",
+          "keywords": ["pump", "engine", "fuel cap", "nozzle", "handle", "cashier"],
+          "modelEn": "Firstly, park the car next to the pump and switch off the engine. Secondly, open the fuel cap. The next step is to take the nozzle out of the pump and put it into the tank. Then squeeze the handle and fill the tank. After that, put the nozzle back on the pump. Following that, close the fuel cap. Finally, pay at the cashier.",
+          "modelVi": "Đầu tiên, đỗ xe cạnh trụ bơm và tắt máy. Thứ hai, mở nắp bình xăng. Bước tiếp theo là lấy vòi bơm ra khỏi trụ và đưa vào bình xăng. Sau đó, bóp cò và đổ đầy bình. Tiếp đến, đặt vòi bơm lại vào trụ. Sau đó nữa, đóng nắp bình xăng. Cuối cùng, thanh toán tại quầy thu ngân."
+        },
+        {
+          "id": "replace-bulb",
+          "titleEn": "Replacing a bulb in a car headlight",
+          "titleVi": "Thay bóng đèn pha ô tô",
+          "promptHintVi": "Gợi ý các bước: tắt máy & tắt đèn → mở nắp ca-pô tìm sau cụm đèn → ngắt dây điện & mở nắp che → tháo bóng cũ → lắp bóng mới (không chạm vào thủy tinh) → lắp lại nắp & dây → bật đèn kiểm tra.",
+          "keywords": ["bonnet", "headlight", "wire", "cover", "bulb", "glass"],
+          "modelEn": "The first step is to switch off the engine and the lights. Secondly, open the bonnet and find the back of the headlight. Then disconnect the wire and remove the cover. After that, release the old bulb and take it out. Following that, fit the new bulb without touching the glass with your fingers. The next step is to put the cover back and connect the wire. Finally, switch on the lights to check that the bulb works.",
+          "modelVi": "Bước đầu tiên là tắt máy và tắt đèn. Thứ hai, mở nắp ca-pô và tìm phần phía sau đèn pha. Sau đó, ngắt dây điện và tháo nắp che. Tiếp đó, tháo bóng cũ ra. Tiếp theo, lắp bóng mới vào mà không chạm tay vào phần thủy tinh. Bước tiếp theo là đậy nắp lại và nối dây điện. Cuối cùng, bật đèn để kiểm tra bóng đèn hoạt động."
+        },
+        {
+          "id": "check-oil",
+          "titleEn": "Checking the oil level",
+          "titleVi": "Kiểm tra mức dầu động cơ",
+          "promptHintVi": "Gợi ý các bước: đỗ xe trên mặt phẳng & chờ máy nguội → mở nắp ca-pô tìm que thăm dầu → rút ra lau sạch → cắm hết vào rồi rút ra lại → xem mức dầu giữa min & max → châm thêm dầu nếu thiếu & đóng ca-pô.",
+          "keywords": ["level ground", "bonnet", "dipstick", "cloth", "minimum", "maximum"],
+          "modelEn": "To begin with, park the car on level ground and wait for the engine to cool down. Then open the bonnet and find the dipstick. Next, pull the dipstick out and wipe it clean with a cloth. After that, put it back in completely, then pull it out again. Following that, check that the oil level is between the minimum and maximum marks. Finally, add oil if it is low and close the bonnet.",
+          "modelVi": "Để bắt đầu, đỗ xe trên mặt đất bằng phẳng và đợi động cơ nguội. Sau đó mở nắp ca-pô và tìm que thăm dầu. Tiếp theo, rút que thăm ra và lau sạch bằng giẻ. Sau đó, đút que thăm vào hết rồi rút ra lần nữa. Tiếp đến, kiểm tra xem mức dầu có nằm giữa vạch thấp nhất và vạch cao nhất không. Cuối cùng, châm thêm dầu nếu thiếu và đóng nắp ca-pô."
+        },
+        {
+          "id": "check-tyre-pressure",
+          "titleEn": "Checking car tyre pressure",
+          "titleVi": "Kiểm tra áp suất lốp ô tô",
+          "promptHintVi": "Gợi ý các bước: kiểm tra khi lốp nguội → tháo nắp van → ấn đồng hồ đo áp suất vào van & đọc chỉ số → đối chiếu sách hướng dẫn → bơm thêm hoặc xả bớt hơi → vặn lại nắp van & lặp lại với các lốp khác.",
+          "keywords": ["cold", "valve cap", "pressure gauge", "manual", "air"],
+          "modelEn": "Firstly, check the tyres when they are cold. Secondly, remove the valve cap from the tyre. The next step is to press the pressure gauge onto the valve and read the pressure. Then compare it with the recommended pressure in the car manual. After that, add air if the pressure is too low, or let some air out if it is too high. Finally, put the valve cap back on and repeat for the other tyres.",
+          "modelVi": "Đầu tiên, kiểm tra lốp khi lốp còn nguội. Thứ hai, tháo nắp van khỏi lốp. Bước tiếp theo là ấn đồng hồ đo áp suất vào van và đọc số. Sau đó, so sánh với áp suất khuyến nghị trong sách hướng dẫn sử dụng xe. Tiếp đó, bơm thêm hơi nếu áp suất quá thấp, hoặc xả bớt hơi nếu quá cao. Cuối cùng, đậy nắp van lại và làm tương tự với các lốp còn lại."
+        },
+        {
+          "id": "memory-seat",
+          "titleEn": "Positioning and programming a memory seat",
+          "titleVi": "Chỉnh và lập trình ghế nhớ",
+          "promptHintVi": "Gợi ý các bước: ngồi ghế lái & thắt dây an toàn → chỉnh tiến/lùi cho vừa bàn đạp → chỉnh lưng ghế & độ cao → bấm nút Set/Memory → bấm nút số (1, 2 hoặc 3) → di chuyển ghế rồi bấm lại nút số để kiểm tra.",
+          "keywords": ["seat belt", "pedals", "backrest", "height", "memory button"],
+          "modelEn": "The first step is to sit in the driver's seat and fasten your seat belt. Secondly, adjust the seat forwards or backwards until you can reach the pedals comfortably. Then adjust the backrest and the height of the seat. After that, press the \"Set\" or \"Memory\" button. Following that, press the number button (1, 2 or 3) within a few seconds. Finally, move the seat and test the memory by pressing the same number button.",
+          "modelVi": "Bước đầu tiên là ngồi vào ghế lái và thắt dây an toàn. Thứ hai, chỉnh ghế tiến hoặc lùi cho đến khi bạn đạp bàn đạp thoải mái. Sau đó, chỉnh lưng ghế và độ cao ghế. Tiếp đó, nhấn nút \"Set\" hoặc \"Memory\". Tiếp theo, nhấn nút số (1, 2 hoặc 3) trong vài giây. Cuối cùng, di chuyển ghế rồi thử lại bộ nhớ bằng cách nhấn lại cùng nút số đó."
+        }
+      ]
+    },
+    "eightDReport": {
+      "titleVi": "Bài 2: Báo cáo chất lượng 8D Report (8 Disciplines)",
+      "instructionEn": "8D (8 disciplines) reports are used in the automotive industry to solve quality problems. First match solutions (a–h) to stages (1–8), then fill in the interactive 8D Report form.",
+      "options": [
+        { "id": "a", "textEn": "apply suitable oil", "textVi": "bôi dầu phù hợp (xử lý tạm thời)" },
+        { "id": "b", "textEn": "sort out parts", "textVi": "phân loại, chọn lọc các chi tiết" },
+        { "id": "c", "textEn": "quality assurance for supplier parts", "textVi": "đảm bảo chất lượng cho chi tiết nhà cung cấp" },
+        { "id": "d", "textEn": "squeaky noise when operating electrical window switch", "textVi": "tiếng kêu rít khi bấm công tắc cửa kính điện" },
+        { "id": "e", "textEn": "plastic rubbing on metal", "textVi": "nhựa cọ xát vào kim loại" },
+        { "id": "f", "textEn": "change surface roughness of parts", "textVi": "thay đổi độ nhám bề mặt của chi tiết" },
+        { "id": "g", "textEn": "watch for similar problem on all models", "textVi": "theo dõi vấn đề tương tự trên tất cả các mẫu xe" },
+        { "id": "h", "textEn": "no recurrence predicted", "textVi": "dự đoán sẽ không tái diễn" }
+      ],
+      "sampleMetadata": {
+        "customer": "Rover Motors Ltd.",
+        "customerRef": "CR-2026-084",
+        "supplierRef": "HS-A348-8D",
+        "date": "2026-12-12",
+        "to": "Quality Assurance Manager",
+        "product": "Electrical Window Switch Assembly",
+        "dateOfClose": "2026-12-19"
+      },
+      "stages": [
+        {
+          "stage": 1,
+          "headingEn": "Team responsible",
+          "headingVi": "Nhóm chịu trách nhiệm",
+          "correctOptionId": "none",
+          "sampleEn": "Alex Newman (Quality Lead), Chris Fraser (Manufacturing Eng.), Supplier QA Team",
+          "sampleVi": "Tự điền danh sách thành viên nhóm xử lý sự cố (không nối a–h).",
+          "placeholderVi": "Nhập tên trưởng nhóm và các thành viên phụ trách..."
+        },
+        {
+          "stage": 2,
+          "headingEn": "Problem description",
+          "headingVi": "Mô tả vấn đề",
+          "correctOptionId": "d",
+          "sampleEn": "Squeaky noise when operating electrical window switch.",
+          "sampleVi": "Tiếng kêu rít khi bấm công tắc cửa kính điện.",
+          "placeholderVi": "Mô tả cụ thể hiện tượng lỗi, tần suất hoặc số lô hàng..."
+        },
+        {
+          "stage": 3,
+          "headingEn": "Containment action(s)",
+          "headingVi": "Biện pháp khoanh vùng tạm thời",
+          "correctOptionId": "b",
+          "secondaryOptionId": "a",
+          "sampleEn": "Sort out parts and apply suitable oil as a temporary fix (100% inspection of current batch).",
+          "sampleVi": "Phân loại, chọn lọc các chi tiết (và bôi dầu phù hợp để xử lý tạm thời).",
+          "placeholderVi": "Nhập hành động cách ly/chặn lỗi tạm thời, người phụ trách, % hiệu quả..."
+        },
+        {
+          "stage": 4,
+          "headingEn": "Root cause(s)",
+          "headingVi": "Nguyên nhân gốc rễ",
+          "correctOptionId": "e",
+          "sampleEn": "Plastic rubbing on metal inside the switch housing (100% contribution).",
+          "sampleVi": "Nhựa cọ xát vào kim loại.",
+          "placeholderVi": "Phân tích nguyên nhân gốc rễ gây ra lỗi và % tác động..."
+        },
+        {
+          "stage": 5,
+          "headingEn": "Selected long-term corrective action(s)",
+          "headingVi": "Biện pháp khắc phục lâu dài được chọn",
+          "correctOptionId": "f",
+          "sampleEn": "Change surface roughness of parts to eliminate friction noise.",
+          "sampleVi": "Thay đổi độ nhám bề mặt của chi tiết.",
+          "placeholderVi": "Đề xuất giải pháp triệt để và tỷ lệ hiệu quả dự kiến..."
+        },
+        {
+          "stage": 6,
+          "headingEn": "Implemented long-term corrective action(s)",
+          "headingVi": "Biện pháp khắc phục đã triển khai",
+          "correctOptionId": "c",
+          "sampleEn": "Quality assurance for supplier parts implemented across incoming inspection.",
+          "sampleVi": "Đảm bảo chất lượng cho các chi tiết của nhà cung cấp.",
+          "placeholderVi": "Ghi lại biện pháp đã áp dụng thực tế, ngày hoàn tất, người phụ trách..."
+        },
+        {
+          "stage": 7,
+          "headingEn": "Action to prevent recurrence of problem",
+          "headingVi": "Biện pháp ngăn tái diễn",
+          "correctOptionId": "g",
+          "sampleEn": "Watch for similar problem on all models and update standard design checklist.",
+          "sampleVi": "Theo dõi vấn đề tương tự trên tất cả các mẫu xe.",
+          "placeholderVi": "Nhập biện pháp phòng ngừa hệ thống cho các dòng xe/lô sau..."
+        },
+        {
+          "stage": 8,
+          "headingEn": "Comments (Information to team)",
+          "headingVi": "Nhận xét & tổng kết gửi nhóm",
+          "correctOptionId": "h",
+          "sampleEn": "No recurrence predicted after verification tests. Team thanked for rapid response.",
+          "sampleVi": "Dự đoán sẽ không tái diễn.",
+          "placeholderVi": "Ghi chú đóng báo cáo, xác nhận kết quả và lời cảm ơn nhóm..."
+        }
+      ]
+    }
+  }
+}

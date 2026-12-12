@@ -18,13 +18,15 @@ function getUnit2Book(): ServerBookCache {
   const bookPath = path.join(process.cwd(), 'public', 'ar', 'book.json');
   const raw = JSON.parse(fs.readFileSync(bookPath, 'utf8')) as {
     unit?: string;
-    pages?: Array<{ vocab?: VocabItem[] }>;
+    pages?: Array<{ pageKind?: string; vocab?: VocabItem[] }>;
     extendedVocabulary?: VocabItem[];
     usefulPhrases?: BookUsefulPhrase[];
   };
 
   const entries: VocabItem[] = [
-    ...(raw.pages ?? []).flatMap((p) => p.vocab ?? []),
+    ...(raw.pages ?? [])
+      .filter((p) => p.pageKind !== 'handbookPage')
+      .flatMap((p) => p.vocab ?? []),
     ...(raw.extendedVocabulary ?? []),
   ];
 

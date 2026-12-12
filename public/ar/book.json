@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 6,
   "unit": "Unit 2. The Exterior",
   "titleVi": "Ngoại thất ô tô",
   "learningFocus": "Identify the external components, describe their locations and functions, and explain the manufacturing process and tire replacement procedure.",
@@ -230,7 +230,8 @@
           "americanEnglish": "gas tank lid",
           "highlightPart": "petrolCap"
         }
-      ]
+      ],
+      "pageKind": "diagram"
     },
     {
       "targetIndex": 1,
@@ -415,6 +416,436 @@
           "noteEn": "The handle you pull to open the door.",
           "highlightPart": "doorHandle"
         }
+      ],
+      "pageKind": "diagram"
+    },
+    {
+      "targetIndex": 2,
+      "figureId": "IMG_3735",
+      "figure": "/ar/figures/IMG_3735.jpg",
+      "aspect": 0.9417,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3735.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3735 — roof & sunroof",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · roof · sunroof",
+      "vocab": [
+        {
+          "id": "u2-01-roof",
+          "number": 1,
+          "term": "roof",
+          "speechText": "roof",
+          "ipa": "/ruːf/",
+          "wordClass": "noun",
+          "meaningVi": "mái xe",
+          "collocation": "roof rack, roof box",
+          "exampleEn": "He put the luggage on the roof rack.",
+          "exampleVi": "Anh ấy để hành lý lên giá nóc xe.",
+          "noteEn": "The top outer panel of the car body, above the passengers.",
+          "highlightPart": "roof"
+        },
+        {
+          "id": "u2-02-sunroof",
+          "number": 2,
+          "term": "sunroof",
+          "speechText": "sunroof",
+          "ipa": "/ˈsʌnruːf/",
+          "wordClass": "noun",
+          "meaningVi": "cửa sổ trời",
+          "collocation": "open/close the sunroof, panoramic sunroof",
+          "exampleEn": "Open the sunroof, it's so hot in here.",
+          "exampleVi": "Mở cửa sổ trời ra đi, trong này nóng quá.",
+          "noteEn": "A glass panel in the roof that can open to let in light and air.",
+          "highlightPart": "sunroof"
+        }
+      ]
+    },
+    {
+      "targetIndex": 3,
+      "figureId": "IMG_3736",
+      "figure": "/ar/figures/IMG_3736.jpg",
+      "aspect": 0.9417,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3736.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3736 — windscreen & windscreen wiper",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · windscreen · windscreen wiper",
+      "vocab": [
+        {
+          "id": "u2-03-windscreen",
+          "number": 3,
+          "term": "windscreen",
+          "speechText": "windscreen",
+          "ipa": "/ˈwɪndskriːn/",
+          "wordClass": "noun",
+          "meaningVi": "kính chắn gió (phía trước)",
+          "collocation": "cracked windscreen, windscreen washer",
+          "exampleEn": "A stone hit the windscreen and cracked it.",
+          "exampleVi": "Một viên đá văng trúng kính chắn gió làm nứt kính.",
+          "noteEn": "The large front glass the driver looks through.",
+          "americanEnglish": "windshield",
+          "highlightPart": "windscreen"
+        },
+        {
+          "id": "u2-04-windscreen-wiper",
+          "number": 4,
+          "term": "windscreen wiper",
+          "speechText": "windscreen wiper",
+          "ipa": "/ˈwɪndskriːn ˈwaɪpə(r)/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "cần gạt nước",
+          "collocation": "turn on the wipers, replace the wipers",
+          "exampleEn": "Turn on the windscreen wipers, it's raining.",
+          "exampleVi": "Bật cần gạt nước lên, trời đang mưa.",
+          "noteEn": "A blade that sweeps rain and dirt off the windscreen.",
+          "highlightPart": "wiper"
+        }
+      ]
+    },
+    {
+      "targetIndex": 4,
+      "figureId": "IMG_3737",
+      "figure": "/ar/figures/IMG_3737.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3737.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3737 — bonnet & logo",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · bonnet · logo",
+      "vocab": [
+        {
+          "id": "u2-05-bonnet",
+          "number": 5,
+          "term": "bonnet",
+          "speechText": "bonnet",
+          "ipa": "/ˈbɒnɪt/",
+          "wordClass": "noun",
+          "meaningVi": "nắp ca-pô",
+          "collocation": "lift/open the bonnet, under the bonnet",
+          "exampleEn": "He lifted the bonnet to check the engine.",
+          "exampleVi": "Anh ấy mở nắp ca-pô để kiểm tra động cơ.",
+          "noteEn": "The hinged cover over the engine (hood in American English).",
+          "americanEnglish": "hood",
+          "highlightPart": "bonnet"
+        },
+        {
+          "id": "u2-06-logo",
+          "number": 6,
+          "term": "logo",
+          "speechText": "logo",
+          "ipa": "/ˈləʊɡəʊ/",
+          "wordClass": "noun",
+          "meaningVi": "biểu tượng, logo của hãng",
+          "collocation": "company logo, brand logo",
+          "exampleEn": "The car has a silver logo on the grille.",
+          "exampleVi": "Chiếc xe có logo màu bạc trên lưới tản nhiệt.",
+          "noteEn": "The manufacturer's badge, here on the front grille.",
+          "highlightPart": "logo"
+        }
+      ]
+    },
+    {
+      "targetIndex": 5,
+      "figureId": "IMG_3738",
+      "figure": "/ar/figures/IMG_3738.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3738.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3738 — headlight & front bumper",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · headlight · front bumper",
+      "vocab": [
+        {
+          "id": "u2-07-headlight",
+          "number": 7,
+          "term": "headlight",
+          "speechText": "headlight",
+          "ipa": "/ˈhedlaɪt/",
+          "wordClass": "noun",
+          "meaningVi": "đèn pha (đèn trước)",
+          "collocation": "switch on the headlights, dipped headlights",
+          "exampleEn": "Switch on your headlights when it gets dark.",
+          "exampleVi": "Hãy bật đèn pha khi trời tối.",
+          "noteEn": "The front lamp that lights the road ahead.",
+          "highlightPart": "headlight"
+        },
+        {
+          "id": "u2-08-front-bumper",
+          "number": 8,
+          "term": "front bumper",
+          "speechText": "front bumper",
+          "ipa": "/frʌnt ˈbʌmpə(r)/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "cản trước",
+          "collocation": "dent in the front bumper, bumper sticker",
+          "exampleEn": "The front bumper was damaged in the crash.",
+          "exampleVi": "Cản trước bị hư hỏng trong vụ va chạm.",
+          "noteEn": "The lower front bar that absorbs impact in a collision.",
+          "highlightPart": "bumper"
+        }
+      ]
+    },
+    {
+      "targetIndex": 6,
+      "figureId": "IMG_3739",
+      "figure": "/ar/figures/IMG_3739.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3739.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3739 — indicator & wing",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · indicator · wing",
+      "vocab": [
+        {
+          "id": "u2-09-indicator",
+          "number": 9,
+          "term": "indicator",
+          "speechText": "indicator",
+          "ipa": "/ˈɪndɪkeɪtə(r)/",
+          "wordClass": "noun",
+          "meaningVi": "đèn xi-nhan",
+          "collocation": "left/right indicator, use your indicator",
+          "exampleEn": "Always use your indicator before turning.",
+          "exampleVi": "Luôn bật xi-nhan trước khi rẽ.",
+          "noteEn": "The flashing light that shows the car is turning (turn signal in American English).",
+          "americanEnglish": "turn signal",
+          "highlightPart": "indicator"
+        },
+        {
+          "id": "u2-10-wing",
+          "number": 10,
+          "term": "wing",
+          "speechText": "wing",
+          "ipa": "/wɪŋ/",
+          "wordClass": "noun",
+          "meaningVi": "tấm chắn bùn trước (UK), ốp cánh xe",
+          "collocation": "front wing, wing panel",
+          "exampleEn": "There's a small scratch on the front wing.",
+          "exampleVi": "Có một vết xước nhỏ trên tấm chắn bùn trước.",
+          "noteEn": "The body panel over the front wheel (fender in American English).",
+          "americanEnglish": "fender",
+          "highlightPart": "wing"
+        }
+      ]
+    },
+    {
+      "targetIndex": 7,
+      "figureId": "IMG_3740",
+      "figure": "/ar/figures/IMG_3740.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3740.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3740 — wheel arch & sill",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · wheel arch · sill",
+      "vocab": [
+        {
+          "id": "u2-11-wheel-arch",
+          "number": 11,
+          "term": "wheel arch",
+          "speechText": "wheel arch",
+          "ipa": "/ˈwiːl ɑːtʃ/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "vòm bánh xe",
+          "collocation": "rust around the wheel arch, wheel arch liner",
+          "exampleEn": "Rust has started to appear on the wheel arch.",
+          "exampleVi": "Rỉ sét bắt đầu xuất hiện ở vòm bánh xe.",
+          "noteEn": "The curved opening in the body around the wheel.",
+          "highlightPart": "wheelArch"
+        },
+        {
+          "id": "u2-12-sill",
+          "number": 12,
+          "term": "sill",
+          "speechText": "sill",
+          "ipa": "/sɪl/",
+          "wordClass": "noun",
+          "meaningVi": "ngưỡng cửa, bệ dưới cửa xe",
+          "collocation": "door sill, rusty sills",
+          "exampleEn": "He stepped over the sill to get into the car.",
+          "exampleVi": "Anh ấy bước qua ngưỡng cửa để vào xe.",
+          "noteEn": "The strip of body along the bottom of the doors, between the wheels.",
+          "highlightPart": "sill"
+        }
+      ]
+    },
+    {
+      "targetIndex": 8,
+      "figureId": "IMG_3741",
+      "figure": "/ar/figures/IMG_3741.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3741.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3741 — tyre & wheel trim",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · tyre · wheel trim",
+      "vocab": [
+        {
+          "id": "u2-13-tyre",
+          "number": 13,
+          "term": "tyre",
+          "speechText": "tyre",
+          "ipa": "/ˈtaɪə(r)/",
+          "wordClass": "noun",
+          "meaningVi": "lốp xe",
+          "collocation": "flat tyre, spare tyre, tyre pressure",
+          "exampleEn": "I had a flat tyre on the way to work.",
+          "exampleVi": "Tôi bị xẹp lốp trên đường đi làm.",
+          "noteEn": "The rubber ring around the wheel that grips the road (tire in American English).",
+          "americanEnglish": "tire",
+          "highlightPart": "tyre"
+        },
+        {
+          "id": "u2-14-wheel-trim",
+          "number": 14,
+          "term": "wheel trim",
+          "speechText": "wheel trim",
+          "ipa": "/ˈwiːl trɪm/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "ốp chụp mâm (vành) xe",
+          "collocation": "plastic wheel trim, hubcap",
+          "exampleEn": "One of the wheel trims fell off.",
+          "exampleVi": "Một cái ốp mâm xe bị rơi mất.",
+          "noteEn": "The decorative cover on the centre of the wheel (also called hubcap).",
+          "highlightPart": "wheelTrim"
+        }
+      ]
+    },
+    {
+      "targetIndex": 9,
+      "figureId": "IMG_3742",
+      "figure": "/ar/figures/IMG_3742.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3742.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3742 — petrol cap or flap & wing mirror",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · petrol cap or flap · wing mirror",
+      "vocab": [
+        {
+          "id": "u2-15-petrol-cap",
+          "number": 15,
+          "term": "petrol cap or flap",
+          "speechText": "petrol cap or flap",
+          "ipa": "/ˈpetrəl kæp ɔː flæp/",
+          "wordClass": "noun phrase",
+          "meaningVi": "nắp bình xăng",
+          "collocation": "open the petrol cap, fuel flap",
+          "exampleEn": "Don't forget to close the petrol cap after filling up.",
+          "exampleVi": "Đừng quên đóng nắp bình xăng sau khi đổ xăng.",
+          "noteEn": "The cover over the fuel filler, on the rear side of the car (gas cap in American English).",
+          "americanEnglish": "gas tank lid",
+          "highlightPart": "petrolCap"
+        },
+        {
+          "id": "u2-16-wing-mirror",
+          "number": 16,
+          "term": "wing mirror",
+          "speechText": "wing mirror",
+          "ipa": "/ˈwɪŋ ˈmɪrə(r)/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "gương chiếu hậu bên ngoài",
+          "collocation": "fold in the wing mirror, adjust the wing mirror",
+          "exampleEn": "Adjust your wing mirrors before you drive.",
+          "exampleVi": "Hãy chỉnh gương chiếu hậu trước khi lái xe.",
+          "noteEn": "The mirror on the side of the car that shows the driver what is behind (side mirror in American English).",
+          "americanEnglish": "side mirror",
+          "highlightPart": "mirror"
+        }
+      ]
+    },
+    {
+      "targetIndex": 10,
+      "figureId": "IMG_3743",
+      "figure": "/ar/figures/IMG_3743.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3743.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3743 — side window & rear window",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · side window · rear window",
+      "vocab": [
+        {
+          "id": "u2-17-side-window",
+          "number": 17,
+          "term": "side window",
+          "speechText": "side window",
+          "ipa": "/ˈsaɪd ˈwɪndəʊ/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "kính cửa bên",
+          "collocation": "open/close the side window, tinted side window",
+          "exampleEn": "He wound down the side window to get some air.",
+          "exampleVi": "Anh ấy hạ kính cửa bên xuống để lấy chút không khí.",
+          "noteEn": "The glass in the side of the car, in the door.",
+          "highlightPart": "sideWindow"
+        },
+        {
+          "id": "u2-18-rear-window",
+          "number": 18,
+          "term": "rear window",
+          "speechText": "rear window",
+          "ipa": "/ˈrɪə(r) ˈwɪndəʊ/",
+          "wordClass": "noun (compound)",
+          "meaningVi": "kính sau",
+          "collocation": "heated rear window, rear window demister",
+          "exampleEn": "The rear window is covered in frost.",
+          "exampleVi": "Kính sau bị phủ đầy sương giá.",
+          "noteEn": "The glass at the back of the car.",
+          "highlightPart": "rearWindow"
+        }
+      ]
+    },
+    {
+      "targetIndex": 11,
+      "figureId": "IMG_3744",
+      "figure": "/ar/figures/IMG_3744.jpg",
+      "aspect": 0.9355,
+      "pageKind": "handbookPage",
+      "sourceImage": "IMG_3744.jpg",
+      "unit": "Unit 2. The Exterior — Trang sổ tay (IMG_3735–IMG_3744)",
+      "titleVi": "Sổ tay IMG_3744 — aerial & boot",
+      "modelType": "exteriorPartShowcase",
+      "modelLabelVi": "Cụm chi tiết 3D PBR · aerial · boot",
+      "vocab": [
+        {
+          "id": "u2-19-aerial",
+          "number": 19,
+          "term": "aerial",
+          "speechText": "aerial",
+          "ipa": "/ˈeəriəl/",
+          "wordClass": "noun",
+          "meaningVi": "ăng-ten (xe)",
+          "collocation": "car aerial, radio aerial",
+          "exampleEn": "The aerial on the roof picks up radio signals.",
+          "exampleVi": "Ăng-ten trên nóc xe bắt tín hiệu radio.",
+          "noteEn": "The rod that receives radio signals (antenna in American English).",
+          "americanEnglish": "antenna",
+          "highlightPart": "aerial"
+        },
+        {
+          "id": "u2-20-boot",
+          "number": 20,
+          "term": "boot",
+          "speechText": "boot",
+          "ipa": "/buːt/",
+          "wordClass": "noun",
+          "meaningVi": "cốp xe (khoang hành lý)",
+          "collocation": "open the boot, boot space",
+          "exampleEn": "Put the shopping in the boot.",
+          "exampleVi": "Cho đồ đã mua vào cốp xe đi.",
+          "noteEn": "The luggage compartment at the back and its lid (trunk in American English).",
+          "americanEnglish": "trunk",
+          "highlightPart": "boot"
+        }
       ]
     }
   ],
@@ -431,7 +862,7 @@
       "exampleEn": "Change to a lower gear when going uphill.",
       "exampleVi": "Hãy chuyển xuống số thấp hơn khi lên dốc.",
       "noteEn": "A set of toothed wheels in the transmission that controls vehicle speed and torque; put the car into gear before changing a tyre.",
-      "highlightPart": "all"
+      "highlightPart": "gearbox"
     },
     {
       "id": "u2-29-manual",
@@ -445,7 +876,7 @@
       "exampleEn": "I learned to drive in a manual car.",
       "exampleVi": "Tôi học lái trên một chiếc xe số sàn.",
       "noteEn": "A transmission operated by hand using a clutch pedal and gearstick.",
-      "highlightPart": "all"
+      "highlightPart": "gearbox"
     },
     {
       "id": "u2-30-automatic",
@@ -459,7 +890,7 @@
       "exampleEn": "Automatic cars are easier to drive in heavy traffic.",
       "exampleVi": "Xe số tự động dễ lái hơn khi kẹt xe.",
       "noteEn": "A transmission system that selects gears automatically; put into Park (P) before jacking up the car.",
-      "highlightPart": "all"
+      "highlightPart": "gearbox"
     },
     {
       "id": "u2-31-spare-tyre",
@@ -474,7 +905,7 @@
       "exampleVi": "Lốp dự phòng được để dưới sàn cốp xe.",
       "noteEn": "An extra tyre carried in the vehicle to replace a flat tyre (spare tire in American English).",
       "americanEnglish": "spare tire",
-      "highlightPart": "tyre"
+      "highlightPart": "spareTyre"
     },
     {
       "id": "u2-32-boot-ext",
@@ -503,7 +934,7 @@
       "exampleEn": "Tighten the wheel nuts in a diagonal pattern.",
       "exampleVi": "Siết các ốc bánh xe theo hình chéo.",
       "noteEn": "The threaded fastener that secures the wheel onto the hub; loosen slightly before lifting the car.",
-      "highlightPart": "wheelTrim"
+      "highlightPart": "wheelNut"
     },
     {
       "id": "u2-34-jack",
@@ -517,7 +948,7 @@
       "exampleEn": "Use the jack to lift the car off the ground.",
       "exampleVi": "Dùng con đội để nâng xe lên khỏi mặt đất.",
       "noteEn": "A lifting device placed under the sill jacking point to raise the vehicle when replacing a tyre.",
-      "highlightPart": "sill"
+      "highlightPart": "jack"
     }
   ],
   "usefulPhrases": [

@@ -4,14 +4,14 @@
   "handbooks": [
     {
       "handbookId": "auto-vocab-v1",
-      "title": "Unit 2: The Exterior — Sổ tay Từ vựng Ngoại thất Ô tô 3D AR",
-      "description": "2 sơ đồ ngoại thất ô tô (góc trước 1–15 và góc sau 16–27) ánh xạ theo targetIndex trong public/ar/targets/targets.mind.gz.",
+      "title": "Unit 2: The Exterior — 2 Sơ đồ & 10 Trang sổ tay 3D AR",
+      "description": "Target 0–1: 2 sơ đồ ngoại thất gốc (1–15, 16–27). Target 2–11: 10 trang sổ tay độc lập IMG_3735.jpg–IMG_3744.jpg (mỗi trang 2 bộ phận 3D cận cảnh riêng).",
       "imageTargetSrc": "/ar/targets/targets.mind",
       "bookDataSrc": "/ar/book.json",
       "pages": [
         {
           "handbookId": "auto-vocab-v1",
-          "pageId": "u2-exterior-front",
+          "pageId": "unit2_exterior_front",
           "targetId": "unit2_exterior_front",
           "targetIndex": 0,
           "title": "Ngoại thất ô tô — Góc trước & thân xe (1–15)",
@@ -22,8 +22,16 @@
               "type": "model3d",
               "fallbackProceduralType": "carExteriorFront",
               "scale": 1.08,
-              "position": [0, 0, 0.24],
-              "rotationDeg": [19.5, 0, 0],
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                19.5,
+                0,
+                0
+              ],
               "pivot": "center",
               "visible": true,
               "autoPlayAnimation": true,
@@ -38,19 +46,27 @@
             },
             {
               "id": "label-title",
-              "label": "Nhãn tên sơ đồ 3D",
+              "label": "Nhãn tên trang AR",
               "type": "text",
-              "text": "Unit 2 · The Exterior — Front (1–15)",
+              "text": "Ngoại thất ô tô — Góc trước & thân xe (1–15)",
               "scale": 0.72,
-              "position": [0, 0.42, 0.06],
-              "rotationDeg": [0, 0, 0],
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
               "visible": false
             }
           ]
         },
         {
           "handbookId": "auto-vocab-v1",
-          "pageId": "u2-exterior-rear",
+          "pageId": "unit2_exterior_rear",
           "targetId": "unit2_exterior_rear",
           "targetIndex": 1,
           "title": "Ngoại thất ô tô — Góc sau & bên hông (16–27)",
@@ -61,8 +77,16 @@
               "type": "model3d",
               "fallbackProceduralType": "carExteriorRear",
               "scale": 1.08,
-              "position": [0, 0, 0.24],
-              "rotationDeg": [19.5, 0, 0],
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                19.5,
+                0,
+                0
+              ],
               "pivot": "center",
               "visible": true,
               "autoPlayAnimation": true,
@@ -77,12 +101,570 @@
             },
             {
               "id": "label-title",
-              "label": "Nhãn tên sơ đồ 3D",
+              "label": "Nhãn tên trang AR",
               "type": "text",
-              "text": "Unit 2 · The Exterior — Rear (16–27)",
+              "text": "Ngoại thất ô tô — Góc sau & bên hông (16–27)",
               "scale": 0.72,
-              "position": [0, 0.42, 0.06],
-              "rotationDeg": [0, 0, 0],
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3735",
+          "targetId": "IMG_3735",
+          "targetIndex": 2,
+          "title": "Sổ tay IMG_3735 — roof & sunroof",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · roof · sunroof",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3735 — roof & sunroof",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3736",
+          "targetId": "IMG_3736",
+          "targetIndex": 3,
+          "title": "Sổ tay IMG_3736 — windscreen & windscreen wiper",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · windscreen · windscreen wiper",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3736 — windscreen & windscreen wiper",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3737",
+          "targetId": "IMG_3737",
+          "targetIndex": 4,
+          "title": "Sổ tay IMG_3737 — bonnet & logo",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · bonnet · logo",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3737 — bonnet & logo",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3738",
+          "targetId": "IMG_3738",
+          "targetIndex": 5,
+          "title": "Sổ tay IMG_3738 — headlight & front bumper",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · headlight · front bumper",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3738 — headlight & front bumper",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3739",
+          "targetId": "IMG_3739",
+          "targetIndex": 6,
+          "title": "Sổ tay IMG_3739 — indicator & wing",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · indicator · wing",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3739 — indicator & wing",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3740",
+          "targetId": "IMG_3740",
+          "targetIndex": 7,
+          "title": "Sổ tay IMG_3740 — wheel arch & sill",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · wheel arch · sill",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3740 — wheel arch & sill",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3741",
+          "targetId": "IMG_3741",
+          "targetIndex": 8,
+          "title": "Sổ tay IMG_3741 — tyre & wheel trim",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · tyre · wheel trim",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3741 — tyre & wheel trim",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3742",
+          "targetId": "IMG_3742",
+          "targetIndex": 9,
+          "title": "Sổ tay IMG_3742 — petrol cap or flap & wing mirror",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · petrol cap or flap · wing mirror",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3742 — petrol cap or flap & wing mirror",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3743",
+          "targetId": "IMG_3743",
+          "targetIndex": 10,
+          "title": "Sổ tay IMG_3743 — side window & rear window",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · side window · rear window",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3743 — side window & rear window",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
+              "visible": false
+            }
+          ]
+        },
+        {
+          "handbookId": "auto-vocab-v1",
+          "pageId": "IMG_3744",
+          "targetId": "IMG_3744",
+          "targetIndex": 11,
+          "title": "Sổ tay IMG_3744 — aerial & boot",
+          "contents": [
+            {
+              "id": "model-main",
+              "label": "Cụm chi tiết 3D PBR · aerial · boot",
+              "type": "model3d",
+              "fallbackProceduralType": "exteriorPartShowcase",
+              "scale": 1.06,
+              "position": [
+                0,
+                0,
+                0.24
+              ],
+              "rotationDeg": [
+                18,
+                0,
+                0
+              ],
+              "pivot": "center",
+              "visible": true,
+              "autoPlayAnimation": true,
+              "autoRotate": "subtle",
+              "enableDraco": true,
+              "enableMeshopt": true,
+              "meta": {
+                "source": "procedural",
+                "license": "Internal Project Asset",
+                "verifiedTechnicalAccuracy": true
+              }
+            },
+            {
+              "id": "label-title",
+              "label": "Nhãn tên trang AR",
+              "type": "text",
+              "text": "Sổ tay IMG_3744 — aerial & boot",
+              "scale": 0.72,
+              "position": [
+                0,
+                0.42,
+                0.06
+              ],
+              "rotationDeg": [
+                0,
+                0,
+                0
+              ],
               "visible": false
             }
           ]

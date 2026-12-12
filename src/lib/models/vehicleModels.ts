@@ -799,8 +799,21 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
     spinGroup.add(hubCap);
     trimMeshes.push(hubCap);
 
+    // 5 đai ốc bánh xe lục giác quanh chụp mâm (33. wheel nut)
+    const nutGeo = b.geo(new THREE.CylinderGeometry(0.0055, 0.0055, wheelWidth + 0.015, 6));
+    const nutMeshes: THREE.Mesh[] = [];
+    for (let n = 0; n < 5; n++) {
+      const ang = (n * Math.PI * 2) / 5;
+      const nut = new THREE.Mesh(nutGeo, chromeMat);
+      nut.rotation.x = Math.PI / 2;
+      nut.position.set(Math.cos(ang) * 0.034, Math.sin(ang) * 0.034, 0);
+      spinGroup.add(nut);
+      nutMeshes.push(nut);
+    }
+
     b.register('tyre', tyre);
     b.register('wheelTrim', ...trimMeshes);
+    b.register('wheelNut', ...nutMeshes);
 
     // Vòm bánh xe (11. wheel arch) ôm sát nửa trên lốp
     const arch = new THREE.Mesh(
@@ -816,20 +829,150 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
       pinAnchor('wheelArch', x, wheelCenterY + wheelRadius + 0.032, side * 0.215);
       pinAnchor('tyre', x, wheelCenterY + 0.015, side * 0.232);
       pinAnchor('wheelTrim', x, wheelCenterY, side * 0.235);
+      pinAnchor('wheelNut', x + 0.02, wheelCenterY + 0.02, side * 0.238);
     }
   });
+
+  // ── 11. CỤM ĐỘNG CƠ & HỘP SỐ DƯỚI CA-PÔ (28. gear, 29. manual, 30. automatic) ─────────────
+  const engineBayGroup = new THREE.Group();
+  engineBayGroup.position.set(0.32, 0.038, 0);
+  const engineBlock = new THREE.Mesh(
+    b.geo(new THREE.BoxGeometry(0.145, 0.055, 0.19)),
+    b.stdMat({ color: 0x334155, metalness: 0.72, roughness: 0.34 })
+  );
+  engineBayGroup.add(engineBlock);
+  const gearboxCase = new THREE.Mesh(
+    b.geo(new THREE.CylinderGeometry(0.032, 0.038, 0.12, 16)),
+    b.physMat({ color: 0x94a3b8, metalness: 0.85, roughness: 0.26, clearcoat: 0.3 })
+  );
+  gearboxCase.rotation.z = Math.PI / 2;
+  gearboxCase.position.set(-0.045, 0.016, 0.038);
+  engineBayGroup.add(gearboxCase);
+  const gearWheel = new THREE.Mesh(
+    b.geo(new THREE.TorusGeometry(0.022, 0.006, 8, 16)),
+    chromeMat
+  );
+  gearWheel.position.set(-0.02, 0.024, 0.075);
+  engineBayGroup.add(gearWheel);
+  car.add(engineBayGroup);
+  b.register('gearbox', engineBlock, gearboxCase, gearWheel);
+  pinAnchor('gearbox', 0.31, 0.095, visibleSide * 0.04);
+
+  // ── 12. LỐP DỰ PHÒNG TRONG CỐP SAU (31. spare tyre) ───────────────────────────────────────
+  const spareTyreGroup = new THREE.Group();
+  spareTyreGroup.position.set(-0.375, 0.044, 0);
+  const spareRubber = new THREE.Mesh(
+    b.geo(new THREE.CylinderGeometry(0.072, 0.072, 0.036, 24)),
+    tyreMat
+  );
+  spareTyreGroup.add(spareRubber);
+  const spareRim = new THREE.Mesh(
+    b.geo(new THREE.CylinderGeometry(0.044, 0.044, 0.039, 18)),
+    rimMat
+  );
+  spareTyreGroup.add(spareRim);
+  car.add(spareTyreGroup);
+  b.register('spareTyre', spareRubber, spareRim);
+  pinAnchor('spareTyre', -0.38, 0.095, 0);
+
+  // ── 13. CON ĐỘI / KÍCH NÂNG XE CHỮ A DƯỚI GẦM (34. jack) ─────────────────────────────────
+  const jackGroup = new THREE.Group();
+  jackGroup.position.set(0.145, groundY, visibleSide * 0.215);
+  const jackMat = b.physMat({ color: 0xf59e0b, metalness: 0.55, roughness: 0.32, clearcoat: 0.4 });
+  const jackBase = new THREE.Mesh(b.geo(new THREE.BoxGeometry(0.085, 0.01, 0.036)), trimDarkMat);
+  jackBase.position.y = 0.005;
+  jackGroup.add(jackBase);
+  const jackArms = new THREE.Group();
+  jackArms.position.y = 0.01;
+  const arm1 = new THREE.Mesh(b.geo(new THREE.BoxGeometry(0.072, 0.012, 0.018)), jackMat);
+  arm1.position.set(0, 0.032, 0);
+  arm1.rotation.z = 0.62;
+  const arm2 = new THREE.Mesh(b.geo(new THREE.BoxGeometry(0.072, 0.012, 0.018)), jackMat);
+  arm2.position.set(0, 0.032, 0);
+  arm2.rotation.z = -0.62;
+  const jackScrew = new THREE.Mesh(
+    b.geo(new THREE.CylinderGeometry(0.004, 0.004, 0.11, 10)),
+    chromeMat
+  );
+  jackScrew.rotation.z = Math.PI / 2;
+  jackScrew.position.set(0.015, 0.032, 0);
+  const jackSaddle = new THREE.Mesh(b.geo(new THREE.BoxGeometry(0.036, 0.012, 0.03)), trimDarkMat);
+  jackSaddle.position.set(0, 0.068, 0);
+  jackArms.add(arm1, arm2, jackScrew, jackSaddle);
+  jackGroup.add(jackArms);
+  jackGroup.visible = false;
+  b.root.add(jackGroup);
+  b.register('jack', jackBase, arm1, arm2, jackScrew, jackSaddle);
+  pinAnchor('jack', 0.145, groundY + 0.065, visibleSide * 0.235, b.root);
+
+  // ── 14. VÒNG SÁNG TẬP TRUNG BỘ PHẬN 3D (Focus Beacon) ─────────────────────────────────────
+  const focusRingMat = b.mat(
+    new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.78,
+      depthTest: false,
+    })
+  );
+  const focusRing = new THREE.Mesh(b.geo(new THREE.TorusGeometry(0.034, 0.0032, 10, 28)), focusRingMat);
+  focusRing.renderOrder = 20;
+  focusRing.visible = false;
+  b.root.add(focusRing);
+
+  const baseYaw = orientation === 'front' ? -0.48 : Math.PI - 0.52;
+  const focusAnchorScratch = new THREE.Vector3();
+
+  const resolveFocusYaw = (highlight?: string): number => {
+    if (!highlight || highlight === 'all') return baseYaw;
+    if (orientation === 'front') {
+      if (['logo', 'headlight', 'bumper', 'bonnet', 'gearbox'].includes(highlight)) return -0.88;
+      if (['windscreen', 'wiper', 'sunroof', 'roof'].includes(highlight)) return -0.58;
+      if (['wing', 'wheelArch', 'tyre', 'wheelTrim', 'wheelNut', 'sill', 'door', 'doorHandle', 'mirror', 'jack', 'indicator'].includes(highlight)) {
+        return -0.26;
+      }
+      if (highlight === 'petrolCap') return -0.16;
+      return baseYaw;
+    }
+    if (['boot', 'spareTyre', 'numberPlate', 'badge', 'rearBumper', 'rearLight', 'exhaust'].includes(highlight)) {
+      return Math.PI - 0.88;
+    }
+    if (['rearWindow', 'aerial'].includes(highlight)) return Math.PI - 0.6;
+    if (['mirror', 'sideWindow', 'door', 'doorHandle', 'petrolCap'].includes(highlight)) {
+      return Math.PI - 0.24;
+    }
+    return baseYaw;
+  };
 
   return {
     root: b.root,
     getPartAnchor: (partId, out) => b.getPartAnchor(partId, out),
     update: (t, highlight) => {
-      // Nhịp nhún giảm xóc cực nhẹ (giữ bánh xe chạm đế tự nhiên)
-      car.position.y = Math.sin(t * 2.2) * 0.0025;
+      const isJackActive = highlight === 'jack';
 
-      // Quay tròn mượt đúng quanh trục Z (vuông góc mặt bên xe) — 0% lệch bánh!
-      wheelSpinGroups.forEach((wg) => {
-        wg.rotation.z = -t * 3.0;
-      });
+      // Tự xoay nhẹ về góc quan sát tối ưu cho bộ phận đang chọn trên trang sổ tay
+      const targetYaw = resolveFocusYaw(highlight);
+      car.rotation.y += (targetYaw - car.rotation.y) * 0.08;
+
+      // Nhịp nhún giảm xóc cực nhẹ (hoặc nâng thân xe lên khi kích con đội)
+      const targetCarY = isJackActive ? 0.038 : Math.sin(t * 2.2) * 0.0025;
+      car.position.y += (targetCarY - car.position.y) * 0.1;
+
+      // Hiện & mở rộng con đội chữ A khi học từ "jack"
+      jackGroup.visible = isJackActive;
+      if (isJackActive) {
+        jackGroup.rotation.y = car.rotation.y;
+        const targetLift = 1.48;
+        jackArms.scale.y += (targetLift - jackArms.scale.y) * 0.1;
+      } else {
+        jackArms.scale.y += (1 - jackArms.scale.y) * 0.15;
+      }
+
+      // Quay tròn mượt đúng quanh trục Z (dừng quay khi đang kích xe thay lốp/ốc bánh)
+      if (!isJackActive && highlight !== 'wheelNut') {
+        wheelSpinGroups.forEach((wg) => {
+          wg.rotation.z = -t * 3.0;
+        });
+      }
 
       // 2 Cần gạt nước quét nhịp tự nhiên trên mặt ngoài kính chắn gió (không va chạm/vượt mép kính)
       const wipe = -0.35 + Math.sin(t * 2.8) * 0.58;
@@ -845,14 +988,17 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
       });
 
       // Mở nhẹ nắp ca-pô / cốp sau / trượt cửa sổ trời khi chọn đúng từ tương ứng
-      const targetBonnet = highlight === 'bonnet' ? 0.48 : 0;
+      const targetBonnet = highlight === 'bonnet' || highlight === 'gearbox' ? 0.52 : 0;
       bonnetPivot.rotation.z += (targetBonnet - bonnetPivot.rotation.z) * 0.1;
 
-      const targetBoot = highlight === 'boot' ? -0.52 : 0;
+      const targetBoot = highlight === 'boot' || highlight === 'spareTyre' ? -0.58 : 0;
       bootPivot.rotation.z += (targetBoot - bootPivot.rotation.z) * 0.1;
 
       const targetSunroof = highlight === 'sunroof' ? -0.075 : 0.02;
       sunroof.position.x += (targetSunroof - sunroof.position.x) * 0.1;
+
+      // Xoay nhẹ bánh răng hộp số khi chọn gear / manual / automatic
+      gearWheel.rotation.z = t * (highlight === 'gearbox' ? 3.5 : 0.6);
 
       // Vòng khí thải nhỏ bay nhẹ ra từ ống xả
       exhaustRings.forEach((puff, idx) => {
@@ -860,6 +1006,24 @@ export function createCarExteriorModel(orientation: 'front' | 'rear'): ARModelRi
         puff.position.set(-0.54 - phase * 0.14, -0.102 + phase * 0.035, idx % 2 === 0 ? -0.125 : 0.125);
         puff.scale.setScalar(0.55 + phase * 1.1);
       });
+
+      // Vòng sáng tập trung bám mượt vào toạ độ neo của bộ phận đang chọn
+      if (highlight && highlight !== 'all') {
+        const anchorPos = b.getPartAnchor(highlight, focusAnchorScratch);
+        if (anchorPos) {
+          focusRing.visible = true;
+          focusRing.position.lerp(anchorPos, 0.22);
+          focusRing.rotation.y = t * 1.8;
+          focusRing.rotation.x = Math.PI * 0.22;
+          const s = 0.88 + Math.sin(t * 5.2) * 0.18;
+          focusRing.scale.setScalar(s);
+          focusRingMat.opacity = 0.45 + (Math.sin(t * 5.2) * 0.5 + 0.5) * 0.4;
+        } else {
+          focusRing.visible = false;
+        }
+      } else {
+        focusRing.visible = false;
+      }
 
       b.applyHighlight(t, highlight);
     },

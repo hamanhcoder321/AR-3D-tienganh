@@ -71,25 +71,44 @@ export default function VocabularyCard({
       className="animate-slide-up safe-bottom safe-x pointer-events-auto w-full"
     >
       <div className="mx-auto max-w-lg overflow-hidden rounded-3xl border border-cyan-400/30 bg-slate-950/88 shadow-2xl shadow-cyan-950/50 backdrop-blur-md">
-        {/* Thanh chip đánh số theo sơ đồ — bấm chip nào, bộ phận đó phát sáng trên mô hình 3D AR */}
-        <div className="flex gap-1.5 overflow-x-auto px-3.5 pt-2.5 [scrollbar-width:none]">
-          {page.vocabulary.map((v, i) => (
-            <ChipButton
-              key={v.id}
-              active={i === index}
-              onClick={() => onIndexChange(i)}
-              aria-pressed={i === index}
-            >
-              {v.number}. {v.term}
-            </ChipButton>
-          ))}
-        </div>
+        {/* Thanh chuyển từ trên trang đang quét: trang sổ tay 2 từ hiển thị dạng 2 nút lớn cân đối */}
+        {page.vocabulary.length === 2 ? (
+          <div className="grid grid-cols-2 gap-1.5 px-3.5 pt-2.5">
+            {page.vocabulary.map((v, i) => (
+              <ChipButton
+                key={v.id}
+                active={i === index}
+                onClick={() => onIndexChange(i)}
+                aria-pressed={i === index}
+                className="w-full justify-center truncate text-center"
+              >
+                {v.number}. {v.term}
+              </ChipButton>
+            ))}
+          </div>
+        ) : (
+          <div className="flex gap-1.5 overflow-x-auto px-3.5 pt-2.5 [scrollbar-width:none]">
+            {page.vocabulary.map((v, i) => (
+              <ChipButton
+                key={v.id}
+                active={i === index}
+                onClick={() => onIndexChange(i)}
+                aria-pressed={i === index}
+              >
+                {v.number}. {v.term}
+              </ChipButton>
+            ))}
+          </div>
+        )}
 
         <div className="px-3.5 pb-3 pt-2">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-emerald-300/90">
-                ✦ #{item.number} · {page.modelLabelVi}
+              <p className="truncate text-[11px] font-medium text-emerald-300/90">
+                ✦ #{item.number} ·{' '}
+                {page.pageKind === 'handbookPage'
+                  ? `Trang sổ tay${page.sourceImage ? ` (${page.sourceImage.replace(/\.JPG$/i, '')})` : ''}`
+                  : page.modelLabelVi}
               </p>
               <h2
                 lang="en"
@@ -111,6 +130,21 @@ export default function VocabularyCard({
                   <b>BrE:</b> <span lang="en">{item.term}</span> · <b>AmE:</b>{' '}
                   <span lang="en">{item.americanEnglish}</span>
                 </p>
+              )}
+              {page.pageKind === 'handbookPage' && !expanded && (item.collocation || item.exampleEn) && (
+                <div className="mt-1 space-y-0.5 text-[11px] leading-snug">
+                  {item.collocation && (
+                    <p className="truncate text-slate-300">
+                      <span className="text-slate-400">Collocations:</span>{' '}
+                      <span lang="en">{item.collocation}</span>
+                    </p>
+                  )}
+                  {item.exampleEn && (
+                    <p lang="en" className="truncate text-slate-200/90">
+                      “{item.exampleEn}”
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 
@@ -231,26 +265,28 @@ export default function VocabularyCard({
             </div>
           )}
 
-          {/* Điều hướng từ trước / từ tiếp */}
-          <div className="mt-2 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => go(-1)}
-              className="flex h-11 items-center gap-1 rounded-full bg-slate-800 pl-3 pr-4 text-sm font-medium text-slate-100 active:bg-slate-700"
-            >
-              <ChevronLeft className="h-5 w-5" aria-hidden /> Từ trước
-            </button>
-            <span className="font-mono text-xs text-slate-400">
-              {index + 1} / {total}
-            </span>
-            <button
-              type="button"
-              onClick={() => go(1)}
-              className="flex h-11 items-center gap-1 rounded-full bg-slate-800 pl-4 pr-3 text-sm font-medium text-slate-100 active:bg-slate-700"
-            >
-              Từ tiếp <ChevronRight className="h-5 w-5" aria-hidden />
-            </button>
-          </div>
+          {/* Điều hướng từ trước / từ tiếp (ẩn khi trang sổ tay chỉ có 2 từ vì đã có 2 nút lớn phía trên) */}
+          {total > 2 && (
+            <div className="mt-2 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                className="flex h-11 items-center gap-1 rounded-full bg-slate-800 pl-3 pr-4 text-sm font-medium text-slate-100 active:bg-slate-700"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden /> Từ trước
+              </button>
+              <span className="font-mono text-xs text-slate-400">
+                {index + 1} / {total}
+              </span>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                className="flex h-11 items-center gap-1 rounded-full bg-slate-800 pl-4 pr-3 text-sm font-medium text-slate-100 active:bg-slate-700"
+              >
+                Từ tiếp <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>
