@@ -438,6 +438,7 @@ export function enhanceProceduralRig(
       }
       return null;
     },
+    getCameraPreset: (partId) => baseRig.getCameraPreset?.(partId) ?? null,
     getStats: () => stats,
   };
 }

@@ -62,10 +62,11 @@ export default function ModelPreview3D({
   const showCalloutRef = useRef(true);
   const rigRef = useRef<ARModelRig | null>(null);
   const calloutRef = useRef<PartCalloutController | null>(null);
-  const viewStateRef = useRef<{ rotY: number; rotX: number; camZ: number }>({
+  const viewStateRef = useRef<{ rotY: number; rotX: number; camZ: number; targetY: number }>({
     rotY: 0.4,
     rotX: 0.14,
     camZ: DEFAULT_CAM_Z,
+    targetY: 0,
   });
 
   const [autoRotate, setAutoRotate] = useState(true);
@@ -79,6 +80,13 @@ export default function ModelPreview3D({
 
   useEffect(() => {
     highlightRef.current = activeHighlight;
+    const preset = rigRef.current?.getCameraPreset?.(activeHighlight);
+    if (preset) {
+      viewStateRef.current.rotY = preset.rotY;
+      viewStateRef.current.rotX = preset.rotX;
+      viewStateRef.current.camZ = clamp(preset.camZ, MIN_CAM_Z, MAX_CAM_Z);
+      viewStateRef.current.targetY = preset.targetY ?? 0;
+    }
   }, [activeHighlight]);
 
   useEffect(() => {
@@ -105,7 +113,7 @@ export default function ModelPreview3D({
     rigRef.current = null;
     setParts([]);
     setShowParts(false);
-    viewStateRef.current = { rotY: 0.4, rotX: 0.14, camZ: DEFAULT_CAM_Z };
+    viewStateRef.current = { rotY: 0.4, rotX: 0.14, camZ: DEFAULT_CAM_Z, targetY: 0 };
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
@@ -218,6 +226,13 @@ export default function ModelPreview3D({
         rig = loaded;
         rigRef.current = loaded;
         pivot.add(loaded.root);
+        const initialPreset = loaded.getCameraPreset?.(highlightRef.current);
+        if (initialPreset) {
+          viewStateRef.current.rotY = initialPreset.rotY;
+          viewStateRef.current.rotX = initialPreset.rotX;
+          viewStateRef.current.camZ = clamp(initialPreset.camZ, MIN_CAM_Z, MAX_CAM_Z);
+          viewStateRef.current.targetY = initialPreset.targetY ?? 0;
+        }
         callout = createPartCalloutController(loaded);
         calloutRef.current = callout;
         callout.setVisible(showCalloutRef.current);
@@ -242,7 +257,7 @@ export default function ModelPreview3D({
       pivot.rotation.y = viewStateRef.current.rotY;
       pivot.rotation.x = viewStateRef.current.rotX;
       camera.position.z += (viewStateRef.current.camZ - camera.position.z) * 0.2;
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(0, viewStateRef.current.targetY, 0);
       rig?.update(t, highlightRef.current);
       callout?.update(dt);
       renderer.render(scene, camera);
@@ -284,7 +299,15 @@ export default function ModelPreview3D({
   };
 
   const resetView = () => {
-    viewStateRef.current = { rotY: 0.4, rotX: 0.14, camZ: DEFAULT_CAM_Z };
+    const preset = rigRef.current?.getCameraPreset?.(highlightRef.current);
+    viewStateRef.current = preset
+      ? {
+          rotY: preset.rotY,
+          rotX: preset.rotX,
+          camZ: clamp(preset.camZ, MIN_CAM_Z, MAX_CAM_Z),
+          targetY: preset.targetY ?? 0,
+        }
+      : { rotY: 0.4, rotX: 0.14, camZ: DEFAULT_CAM_Z, targetY: 0 };
     setAutoRotate(true);
   };
 

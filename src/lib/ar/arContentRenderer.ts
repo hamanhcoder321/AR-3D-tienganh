@@ -106,6 +106,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
   const scratchAnchor = new THREE.Vector3();
   let initializedPos = false;
   let currentId: string | null = null;
+  let currentPartKey: string | undefined;
   let hasActiveItem = false;
   let externallyVisible = true;
 
@@ -121,6 +122,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
       if (!item) {
         hasActiveItem = false;
         currentId = null;
+        currentPartKey = undefined;
         syncVisibility();
         return;
       }
@@ -132,6 +134,7 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
         termSpan.textContent = item.term;
       }
 
+      currentPartKey = item.highlightPart;
       const partKey = item.highlightPart;
       const resolved =
         partKey && partKey !== 'all' ? rig.getPartAnchor?.(partKey, scratchAnchor) : null;
@@ -153,6 +156,10 @@ export function createPartCalloutController(rig: ARModelRig): PartCalloutControl
     },
     update: (dt) => {
       if (!calloutObj.visible) return;
+      if (currentPartKey && currentPartKey !== 'all') {
+        const live = rig.getPartAnchor?.(currentPartKey, scratchAnchor);
+        if (live) targetPos.copy(live);
+      }
       const alpha = 1 - Math.exp(-14 * Math.min(0.05, Math.max(0.004, dt)));
       calloutObj.position.lerp(targetPos, alpha);
     },

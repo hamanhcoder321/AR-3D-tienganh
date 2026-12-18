@@ -19,6 +19,13 @@ export interface ARModelStats {
   loadTimeMs: number;
 }
 
+export interface ARCameraPreset {
+  rotY: number;
+  rotX: number;
+  camZ: number;
+  targetY?: number;
+}
+
 export interface ARModelRig {
   /** Nhóm gốc của mô hình 3D (đặt trong hệ trục chuẩn Three.js: +Y lên, +Z trước, kích thước ~1 đơn vị) */
   root: THREE.Group;
@@ -35,6 +42,8 @@ export interface ARModelRig {
   setPartVisible?: (partId: string, visible: boolean) => void;
   /** Trả toạ độ neo cục bộ (theo `root`) của một bộ phận 3D để gắn nhãn 2D CSS2DObject */
   getPartAnchor?: (partId: string, out?: THREE.Vector3) => THREE.Vector3 | null;
+  /** Góc nhìn camera gợi ý riêng cho từng bộ phận trong chế độ Xem 3D */
+  getCameraPreset?: (partId?: string) => ARCameraPreset | null;
   /** Thống kê tài nguyên hình học & thời gian nạp của mô hình */
   getStats?: () => ARModelStats;
 }
@@ -162,6 +171,7 @@ export function enableShadowsOnModel(root: THREE.Object3D, envMapIntensity = 1.1
     const mats = Array.isArray(rawMat) ? rawMat : [rawMat];
     let isShadowCatcher = false;
     let isPureTransparentOverlay = false;
+    let isTranslucentGlass = false;
 
     for (const mat of mats) {
       if (!mat) continue;
@@ -176,12 +186,18 @@ export function enableShadowsOnModel(root: THREE.Object3D, envMapIntensity = 1.1
         if (mat.envMapIntensity === 1) {
           mat.envMapIntensity = envMapIntensity;
         }
+        if (mat.transparent && mat.opacity < 0.72) {
+          isTranslucentGlass = true;
+        }
       }
     }
 
     if (isShadowCatcher) {
       mesh.castShadow = false;
       mesh.receiveShadow = true;
+    } else if (isTranslucentGlass) {
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
     } else if (!isPureTransparentOverlay) {
       mesh.castShadow = true;
       mesh.receiveShadow = true;
